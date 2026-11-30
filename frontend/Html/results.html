@@ -1,203 +1,691 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>Verification Result · Detector System</title>
+
 <style>
-:root{--navy:#0b2a5b;--blue:#1d6fe8;--ink:#12284a;--mute:#5b6f8f;--line:#d6e4f7;--ok:#16a34a;--okbg:#e3f6e9;--bad:#dc2626;--badbg:#fde8e8;--mid:#b45309;--midbg:#fef3c7}
-*{box-sizing:border-box;margin:0}
-[hidden]{display:none!important}
-a{color:inherit;text-decoration:none}
-.results-page > main{width:100%;max-width:900px;margin:0 auto}
-h1{font-size:28px;color:var(--navy);margin-bottom:18px}
-.card{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 6px 18px rgba(30,90,180,.08)}
-.card h2{font-size:15px;color:var(--navy);margin-bottom:8px}
-.ai-answer{white-space:pre-line;line-height:1.55}
-.verdict{--c:var(--bad);display:flex;align-items:center;gap:22px}
-.verdict.mid{--c:#d97706}
-.verdict.ok{--c:var(--ok)}
-.banner{flex:1;border-radius:14px;padding:16px 20px;background:var(--badbg);color:#b91c1c}
-.verdict.mid .banner{background:var(--midbg);color:var(--mid)}
-.verdict.ok .banner{background:var(--okbg);color:#15803d}
-.banner b{display:block;font-size:22px;margin-bottom:4px}
-.banner span{font-size:14px;opacity:.9}
-.gauge{width:124px;height:124px;flex:none;border-radius:50%;background:conic-gradient(var(--c) calc(var(--pct)*1%),#e3efff 0);display:grid;place-items:center}
-.gauge div{width:90px;height:90px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mute);line-height:1.2}
-.gauge strong{display:block;font-size:24px;color:var(--ink)}
-.claim-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px}
-.claim-text{font-weight:600;margin-bottom:8px}
-.chip{display:inline-block;padding:3px 12px;border-radius:99px;font-size:13px;font-weight:600;background:#eef2f7;color:var(--mute);text-transform:capitalize}
-.chip.ok{background:var(--okbg);color:var(--ok)}
-.chip.bad{background:var(--badbg);color:var(--bad)}
-.evidence-toggle{display:block;margin-top:12px;background:none;border:1px solid #bcd6f6;color:#1a4d9c;border-radius:99px;padding:7px 16px;font:inherit;font-size:14px;cursor:pointer}
-.evidence-toggle:hover{background:#eef5ff}
-.evidence-details{margin-top:12px;padding:12px 14px;background:#f2f8ff;border-radius:12px;font-size:14px;line-height:1.5;word-break:break-word}
-.evidence-details h3{font-size:13px;color:var(--navy);margin-bottom:6px}
-.evidence-details a{color:var(--blue);text-decoration:underline}
-.back-link{display:inline-block;margin-top:6px;padding:13px 28px;border-radius:99px;background:linear-gradient(135deg,#2f86f6,#1457c9);color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(29,111,232,.35)}
-.breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
-.stat{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;background:#f7fbff}
-.stat strong{display:block;font-size:26px;color:var(--navy);margin-bottom:4px}
-.stat span{font-size:13px;color:var(--mute)}
-.stat.supported strong{color:var(--ok)}
-.stat.contradicted strong{color:var(--bad)}
-.stat.unresolved strong{color:var(--mid)}
-.coverage{margin-top:16px}
-.coverage-header{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:14px}
-.coverage-header strong{color:var(--navy)}
-.coverage-bar{height:12px;background:#e3efff;border-radius:99px;overflow:hidden}
-.coverage-fill{height:100%;background:var(--blue);border-radius:99px}
-.score-note{font-size:13px;color:var(--mute);margin-top:12px;line-height:1.5}
-@media(max-width:720px){.verdict{flex-direction:column-reverse;align-items:stretch}.gauge{align-self:center}}
-@media(max-width:440px){.breakdown{grid-template-columns:1fr}}
+:root {
+    --navy:#0b2a5b;
+    --blue:#1d6fe8;
+    --ink:#12284a;
+    --mute:#5b6f8f;
+    --line:#d6e4f7;
+    --ok:#16a34a;
+    --okbg:#e3f6e9;
+    --bad:#dc2626;
+    --badbg:#fde8e8;
+    --mid:#b45309;
+    --midbg:#fef3c7;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+}
+
+[hidden] {
+    display:none!important;
+}
+
+a {
+    color:inherit;
+    text-decoration:none;
+}
+
+.results-page > main {
+    width:100%;
+    max-width:900px;
+    margin:0 auto;
+}
+
+h1 {
+    font-size:28px;
+    color:var(--navy);
+    margin-bottom:18px;
+}
+
+.card {
+    background:rgba(255,255,255,.92);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px 20px;
+    margin-bottom:16px;
+    box-shadow:0 6px 18px rgba(30,90,180,.08);
+}
+
+.card h2 {
+    font-size:15px;
+    color:var(--navy);
+    margin-bottom:8px;
+}
+
+.ai-answer {
+    white-space:pre-line;
+    line-height:1.55;
+}
+
+.verdict {
+    --c:var(--bad);
+    display:flex;
+    align-items:center;
+    gap:22px;
+}
+
+.verdict.mid {
+    --c:#d97706;
+}
+
+.verdict.ok {
+    --c:var(--ok);
+}
+
+.banner {
+    flex:1;
+    border-radius:14px;
+    padding:16px 20px;
+    background:var(--badbg);
+    color:#b91c1c;
+}
+
+.verdict.mid .banner {
+    background:var(--midbg);
+    color:var(--mid);
+}
+
+.verdict.ok .banner {
+    background:var(--okbg);
+    color:#15803d;
+}
+
+.banner b {
+    display:block;
+    font-size:22px;
+    margin-bottom:4px;
+}
+
+.banner span {
+    font-size:14px;
+    opacity:.9;
+}
+
+.gauge {
+    width:124px;
+    height:124px;
+    flex:none;
+    border-radius:50%;
+    background:conic-gradient(
+        var(--c) calc(var(--pct)*1%),#e3efff 0
+    );
+    display:grid;
+    place-items:center;
+}
+
+.gauge div {
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    background:#fff;
+    display:grid;
+    place-items:center;
+    text-align:center;
+    font-size:12px;
+    color:var(--mute);
+    line-height:1.2;
+}
+
+.gauge strong {
+    display:block;
+    font-size:24px;
+    color:var(--ink);
+}
+
+.claim-card {
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 16px;
+    margin-top:12px;
+}
+
+.claim-text {
+    font-weight:600;
+    margin-bottom:8px;
+}
+
+.chip {
+    display:inline-block;
+    padding:3px 12px;
+    border-radius:99px;
+    font-size:13px;
+    font-weight:600;
+    background:#eef2f7;
+    color:var(--mute);
+    text-transform:capitalize;
+}
+
+.chip.ok {
+    background:var(--okbg);
+    color:var(--ok);
+}
+
+.chip.bad {
+    background:var(--badbg);
+    color:var(--bad);
+}
+
+.evidence-toggle {
+    display:block;
+    margin-top:12px;
+    background:none;
+    border:1px solid #bcd6f6;
+    color:#1a4d9c;
+    border-radius:99px;
+    padding:7px 16px;
+    font:inherit;
+    font-size:14px;
+    cursor:pointer;
+}
+
+.evidence-toggle:hover {
+    background:#eef5ff;
+}
+
+.evidence-details {
+    margin-top:12px;
+    padding:12px 14px;
+    background:#f2f8ff;
+    border-radius:12px;
+    font-size:14px;
+    line-height:1.5;
+    word-break:break-word;
+}
+
+.evidence-details h3 {
+    font-size:13px;
+    color:var(--navy);
+    margin-bottom:6px;
+}
+
+.evidence-details a {
+    color:var(--blue);
+    text-decoration:underline;
+}
+
+.back-link {
+    display:inline-block;
+    margin-top:6px;
+    padding:13px 28px;
+    border-radius:99px;
+    background:linear-gradient(135deg,#2f86f6,#1457c9);
+    color:#fff;
+    font-weight:600;
+    box-shadow:0 4px 12px rgba(29,111,232,.35);
+}
+
+.breakdown {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin:12px 0;
+}
+
+.stat {
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px;
+    text-align:center;
+    background:#f7fbff;
+}
+
+.stat strong {
+    display:block;
+    font-size:26px;
+    color:var(--navy);
+    margin-bottom:4px;
+}
+
+.stat span {
+    font-size:13px;
+    color:var(--mute);
+}
+
+.stat.supported strong {
+    color:var(--ok);
+}
+
+.stat.contradicted strong {
+    color:var(--bad);
+}
+
+.stat.unresolved strong {
+    color:var(--mid);
+}
+
+.coverage {
+    margin-top:16px;
+}
+
+.coverage-header {
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:8px;
+    font-size:14px;
+}
+
+.coverage-header strong {
+    color:var(--navy);
+}
+
+.coverage-bar {
+    height:12px;
+    background:#e3efff;
+    border-radius:99px;
+    overflow:hidden;
+}
+
+.coverage-fill {
+    height:100%;
+    background:var(--blue);
+    border-radius:99px;
+}
+
+.score-note {
+    font-size:13px;
+    color:var(--mute);
+    margin-top:12px;
+    line-height:1.5;
+}
+
+.offline-notice {
+    background:#fff8e5;
+    border:1px solid #e5cf91;
+    border-radius:14px;
+    padding:18px 20px;
+    margin-bottom:16px;
+    color:#856404;
+    line-height:1.6;
+}
+
+.offline-notice h2 {
+    font-size:18px;
+    margin-bottom:8px;
+}
+
+.system-notice {
+    background:#eef6ff;
+    border:1px solid #bcd6f6;
+    border-radius:14px;
+    padding:16px 20px;
+    margin-bottom:16px;
+    color:#365b8b;
+    line-height:1.5;
+}
+
+.explanation {
+    margin-top:12px;
+    white-space:pre-line;
+}
+
+@media(max-width:720px) {
+    .verdict {
+        flex-direction:column-reverse;
+        align-items:stretch;
+    }
+
+    .gauge {
+        align-self:center;
+    }
+}
+
+@media(max-width:440px) {
+    .breakdown {
+        grid-template-columns:1fr;
+    }
+}
 </style>
-<script th:src="@{/JavaScript/results.js}" src="../JavaScript/results.js" defer></script>
-<link rel="stylesheet" th:href="@{/Css/admin-sidebar.css}" href="../Css/admin-sidebar.css">
+
+<script th:src="@{/JavaScript/results.js}"
+        src="../JavaScript/results.js"
+        defer>
+</script>
+
+<link rel="stylesheet"
+      th:href="@{/Css/admin-sidebar.css}"
+      href="../Css/admin-sidebar.css">
+
 </head>
+
 <body class="admin-workspace results-page">
 
 <aside th:replace="~{Html/fragments/admin-sidebar :: sidebar('results')}"></aside>
 
 <main>
-  <h1>Verification Result</h1>
 
-  <section class="card">
-    <h2>Your Question</h2>
-    <p th:text="${question}">Is the Eiffel Tower in Germany?</p>
-  </section>
+    <h1>Verification Result</h1>
 
-  <section class="card verdict"
-           th:if="${summary != null and summary.hallucinationScore != null}"
-           th:with="score=${summary.hallucinationScore}"
-           th:classappend="${score >= 50} ? '' : (${score >= 20} ? 'mid' : 'ok')"
-           th:style="'--pct:' + ${score}"
-           style="--pct:25">
+    <section class="offline-notice"
+             th:if="${testMode == true}">
 
-    <div class="banner">
-      <b th:text="${score >= 50} ? '❌ High Contradiction Rate' : (${score >= 20} ? '⚠️ Moderate Contradiction Rate' : '✅ Low Contradiction Rate')">
-        Verification Result
-      </b>
-      <span>
-        Percentage of claims with a definitive verdict
-        that contradict the retrieved evidence.
-      </span>
-    </div>
+        <h2>Offline Test Mode</h2>
 
-    <div class="gauge">
-      <div>
-        <span>
-          <strong th:text="${#numbers.formatDecimal(score, 1, 1) + '%'}">25.0%</strong>
-          Hallucination score
-        </span>
-      </div>
-    </div>
-  </section>
-
-  <section class="card"
-           th:if="${summary == null or summary.hallucinationScore == null}">
-    <h2>Hallucination Score</h2>
-    <p>N/A — No claims received a definitive verification verdict.</p>
-  </section>
-
-  <section class="card" th:if="${summary != null}">
-    <h2>📊 Verification Breakdown</h2>
-
-    <div class="breakdown">
-      <div class="stat supported">
-        <strong th:text="${summary.supported}">6</strong>
-        <span>Supported Claims</span>
-      </div>
-
-      <div class="stat contradicted">
-        <strong th:text="${summary.contradicted}">2</strong>
-        <span>Contradicted Claims</span>
-      </div>
-
-      <div class="stat unresolved">
-        <strong th:text="${summary.unresolved}">2</strong>
-        <span>Unresolved Claims</span>
-      </div>
-    </div>
-
-    <div class="coverage">
-      <div class="coverage-header">
-        <span>Verification Coverage</span>
-        <strong th:text="${#numbers.formatDecimal(summary.verificationCoverage, 1, 1) + '%'}">
-          80.0%
-        </strong>
-      </div>
-
-      <div class="coverage-bar">
-        <div class="coverage-fill"
-             th:style="'width:' + ${summary.verificationCoverage} + '%'"
-             style="width:80%">
-        </div>
-      </div>
-    </div>
-
-    <p class="score-note">
-      The hallucination score measures the percentage of contradicted
-      claims among claims receiving a definitive verdict.
-      Verification coverage measures the percentage of all extracted
-      claims that received a definitive verdict.
-      Unresolved claims are excluded from the hallucination score.
-    </p>
-  </section>
-
-  <section class="card">
-    <h2>AI-Generated Answer</h2>
-    <p class="ai-answer" th:text="${answer}">
-      No, the Eiffel Tower is in Paris, France.
-    </p>
-  </section>
-
-  <section class="card">
-    <h2>📖 Claim Verification &amp; Sources</h2>
-
-    <p th:if="${claims == null or #lists.isEmpty(claims)}">
-      No claims were detected.
-    </p>
-
-    <div class="claim-card" th:each="claim : ${claims}">
-      <p class="claim-text" th:text="${claim.text}">
-        The Eiffel Tower is in Germany.
-      </p>
-
-      <span class="chip"
-            th:classappend="${#strings.toUpperCase(claim.label) == 'SUPPORTED'} ? 'ok' : (${#strings.toUpperCase(claim.label) == 'CONTRADICTED'} ? 'bad' : '')"
-            th:text="${#strings.replace(claim.label, '_', ' ')}">
-        contradicted
-      </span>
-
-      <button type="button"
-              class="evidence-toggle"
-              aria-expanded="false">
-        Show Evidence
-      </button>
-
-      <div class="evidence-details" hidden>
-        <h3>Supporting Evidence</h3>
-
-        <a th:if="${claim.source != null and #strings.startsWith(claim.source, 'http')}"
-           th:href="${claim.source}"
-           th:text="${claim.source}"
-           target="_blank"
-           rel="noopener noreferrer">
-          https://en.wikipedia.org/wiki/Eiffel_Tower
-        </a>
-
-        <p th:unless="${claim.source != null and #strings.startsWith(claim.source, 'http')}"
-           th:text="${claim.source != null} ? ${claim.source} : 'Source not available.'">
-          Eiffel Tower – Wikipedia
+        <p>
+            Offline mode uses predefined sample answers
+            and locally stored evidence rather than Gemini
+            or live Wikipedia retrieval.
         </p>
-      </div>
-    </div>
-  </section>
 
-  <a class="back-link" th:href="@{/}" href="/">
-    Ask Another Question
-  </a>
+        <p>
+            The displayed scores demonstrate the system's
+            local verification functionality.
+        </p>
+
+        <p th:if="${modeNotice != null}"
+           th:text="${modeNotice}">
+        </p>
+
+    </section>
+
+    <section class="system-notice"
+             th:if="${testMode != true and modeNotice != null}"
+             th:text="${modeNotice}"
+             role="status">
+    </section>
+
+    <section class="system-notice"
+             th:if="${notice != null}"
+             th:text="${notice}"
+             role="alert">
+    </section>
+
+    <section class="card">
+
+        <h2>Your Question</h2>
+
+        <p th:text="${question}">
+            What is Java?
+        </p>
+
+    </section>
+
+    <section class="card verdict"
+             th:if="${summary != null and summary.hallucinationScore != null}"
+             th:with="score=${summary.hallucinationScore}"
+             th:classappend="${score >= 50} ? '' : (${score >= 20} ? 'mid' : 'ok')"
+             th:style="'--pct:' + ${score}"
+             style="--pct:25">
+
+        <div class="banner">
+
+            <b th:text="${score >= 50} ? '❌ High Contradiction Rate' : (${score >= 20} ? '⚠️ Moderate Contradiction Rate' : '✅ Low Contradiction Rate')">
+
+                Verification Result
+
+            </b>
+
+            <span>
+                Percentage of claims with a definitive verdict
+                that contradict the retrieved evidence.
+            </span>
+
+        </div>
+
+        <div class="gauge">
+
+            <div>
+
+                <span>
+
+                    <strong th:text="${#numbers.formatDecimal(score, 1, 1) + '%'}">
+                        25.0%
+                    </strong>
+
+                    Hallucination score
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="card"
+             th:if="${summary == null or summary.hallucinationScore == null}">
+
+        <h2>Hallucination Score</h2>
+
+        <p>
+            N/A — No claims received a definitive verification verdict.
+        </p>
+
+    </section>
+
+    <section class="card" th:if="${summary != null}">
+
+        <h2>📊 Verification Breakdown</h2>
+
+        <div class="breakdown">
+
+            <div class="stat supported">
+
+                <strong th:text="${summary.supported}">
+                    6
+                </strong>
+
+                <span>Supported Claims</span>
+
+            </div>
+
+            <div class="stat contradicted">
+
+                <strong th:text="${summary.contradicted}">
+                    2
+                </strong>
+
+                <span>Contradicted Claims</span>
+
+            </div>
+
+            <div class="stat unresolved">
+
+                <strong th:text="${summary.unresolved}">
+                    2
+                </strong>
+
+                <span>Unresolved Claims</span>
+
+            </div>
+
+        </div>
+
+        <div class="coverage">
+
+            <div class="coverage-header">
+
+                <span>Accuracy Score</span>
+
+                <strong th:text="${summary.accuracyScore != null
+                    ? #numbers.formatDecimal(summary.accuracyScore, 1, 1) + '%'
+                    : 'N/A'}">
+
+                    75.0%
+
+                </strong>
+
+            </div>
+
+        </div>
+
+        <div class="coverage">
+
+            <div class="coverage-header">
+
+                <span>Verification Coverage</span>
+
+                <strong th:text="${summary.totalClaims > 0
+                    ? #numbers.formatDecimal(summary.verificationCoverage, 1, 1) + '%'
+                    : 'N/A'}">
+
+                    80.0%
+
+                </strong>
+
+            </div>
+
+            <div class="coverage-bar">
+
+                <div class="coverage-fill"
+                     th:style="'width:' + ${summary.verificationCoverage} + '%'"
+                     style="width:80%">
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <p class="score-note">
+
+            The hallucination score measures the percentage
+            of contradicted claims among claims receiving
+            a definitive verdict.
+
+            Accuracy measures the percentage of supported
+            claims among claims receiving a definitive verdict.
+
+            Verification coverage measures the percentage
+            of all extracted claims that received
+            a definitive verdict.
+
+            Unresolved claims are excluded from the
+            hallucination and accuracy scores.
+
+        </p>
+
+    </section>
+
+    <section class="card">
+
+        <h2 th:text="${summary == null or summary.totalClaims == 0
+            ? 'System Response'
+            : (testMode == true
+                ? 'Predefined Test Answer'
+                : 'AI-Generated Answer')}">
+
+            AI-Generated Answer
+
+        </h2>
+
+        <p class="ai-answer" th:text="${answer}">
+
+            Java is an object-oriented programming language.
+
+        </p>
+
+    </section>
+
+    <section class="card">
+
+        <h2>📖 Claim Verification &amp; Sources</h2>
+
+        <p th:if="${claims == null or #lists.isEmpty(claims)}">
+
+            No claims were detected or verified.
+
+        </p>
+
+        <div class="claim-card" th:each="claim : ${claims}">
+
+            <p class="claim-text" th:text="${claim.text}">
+
+                Java is an object-oriented programming language.
+
+            </p>
+
+            <span class="chip"
+                  th:classappend="${#strings.toUpperCase(claim.label) == 'SUPPORTED'} ? 'ok' : (${#strings.toUpperCase(claim.label) == 'CONTRADICTED'} ? 'bad' : '')"
+                  th:text="${#strings.replace(claim.label, '_', ' ')}">
+
+                Supported
+
+            </span>
+
+            <button type="button"
+                    class="evidence-toggle"
+                    aria-expanded="false">
+
+                Show Evidence
+
+            </button>
+
+            <div class="evidence-details" hidden>
+
+                <h3 th:text="${testMode == true
+                    ? 'Local Test Evidence'
+                    : 'Supporting Evidence'}">
+
+                    Supporting Evidence
+
+                </h3>
+
+                <p th:if="${testMode == true}">
+
+                    Locally stored demonstration evidence.
+                    No live Wikipedia request was made.
+
+                </p>
+
+                <a th:if="${testMode != true and claim.source != null
+                       and (#strings.startsWith(claim.source, 'https://')
+                       or #strings.startsWith(claim.source, 'http://'))}"
+                   th:href="${claim.source}"
+                   th:text="${claim.source}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    Wikipedia Source
+
+                </a>
+
+                <p th:if="${testMode != true and
+                       (claim.source == null or
+                       (!#strings.startsWith(claim.source, 'https://')
+                       and !#strings.startsWith(claim.source, 'http://')))}"
+                   th:text="${claim.source != null
+                       ? claim.source
+                       : 'Source not available.'}">
+
+                    Source information
+
+                </p>
+
+                <div class="explanation"
+                     th:if="${claim.explanation != null
+                         and !#strings.isEmpty(claim.explanation)}">
+
+                    <h3>Verification Explanation</h3>
+
+                    <p th:text="${claim.explanation}"></p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <a class="back-link" th:href="@{/}" href="/">
+
+        Ask Another Question
+
+    </a>
+
 </main>
 
 </body>
