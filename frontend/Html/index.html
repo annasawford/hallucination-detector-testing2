@@ -1,45 +1,171 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <title>Hallucination Detector</title>
-        <link rel="icon" type="image/svg+xml" href="../Images/brain.svg" th:href="@{/Images/brain.svg}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
+    <title>Hallucination Detector</title>
 
-        <link rel="stylesheet" th:href="@{/Css/style.css}" href="../Css/style.css">
-        <link rel="stylesheet" th:href="@{/Css/admin-sidebar.css}" href="../Css/admin-sidebar.css">
-        
-        <script th:src="@{/JavaScript/home.js}" src="../JavaScript/home.js" defer></script>
-    </head>
+    <link rel="icon" type="image/svg+xml"
+          href="../Images/brain.svg"
+          th:href="@{/Images/brain.svg}">
 
-    <body class="home-page admin-workspace">
-        <aside th:replace="~{Html/fragments/admin-sidebar :: sidebar('home')}"></aside>
+    <link rel="stylesheet"
+          th:href="@{/Css/style.css}"
+          href="../Css/style.css">
 
-        <main class="hero">
-            <h1>Hallucination Detector</h1>
+    <link rel="stylesheet"
+          th:href="@{/Css/admin-sidebar.css}"
+          href="../Css/admin-sidebar.css">
 
-            <p> Ask a question and explore the reliability of AI-generated answers.</p>
+    <script th:src="@{/JavaScript/home.js}"
+            src="../JavaScript/home.js"
+            defer>
+    </script>
 
-            <section class="question-box">
-                <form id="questionForm" th:action="@{/submit}" action="/submit" method="post" novalidate>
-                    <textarea id="question" name="question" aria-label="Your question" placeholder="Ask a question…" required></textarea>
-                    <p id="errorMessage" class="error-message" role="alert" hidden></p>
-                    <p id="loadingMessage" class="loading-message" role="status" hidden>
-                        Processing your question now. Please wait...
-                    </p>
+    <style>
+        .operating-mode {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
 
-                    <div class="form-actions">
-                        <button type="reset" id="resetButton">
-                            Reset
-                        </button>
-                        <button type="submit" id="submitButton">
-                            Submit Question
-                        </button>
-                    </div>
-                </form>
-            </section>
-        </main>
-    </body>
+        .live-mode {
+            background: #e3f7ea;
+            color: #16803b;
+        }
+
+        .offline-mode {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .test-mode-notice {
+            box-sizing: border-box;
+            width: 650px;
+            max-width: 85%;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #fff8e5;
+            border: 1px solid #e5cf91;
+            border-radius: 12px;
+            color: #856404;
+            text-align: left;
+            line-height: 1.6;
+        }
+
+        .test-mode-notice h3 {
+            margin-top: 0;
+        }
+    </style>
+</head>
+
+<body class="home-page admin-workspace">
+
+    <aside th:replace="~{Html/fragments/admin-sidebar :: sidebar('home')}"></aside>
+
+    <main class="hero">
+
+        <h1>Hallucination Detector</h1>
+
+        <p>
+            Ask a question and explore the reliability
+            of AI-generated answers.
+        </p>
+
+        <span class="operating-mode live-mode"
+              th:unless="${testMode}">
+            Live Mode
+        </span>
+
+        <span class="operating-mode offline-mode"
+              th:if="${testMode}">
+            Offline Test Mode
+        </span>
+
+        <section class="test-mode-notice"
+                 th:if="${testMode}">
+
+            <h3>Offline Test Mode is Active</h3>
+
+            <p>
+                The application is currently using predefined
+                answers and locally stored evidence instead of
+                Gemini and Wikipedia.
+            </p>
+
+            <p>
+                Verification scores are calculated using the
+                system's local Java fact-checking algorithm.
+            </p>
+
+            <strong>Available Test Questions:</strong>
+
+            <ul>
+                <li th:each="example : ${exampleQuestions}"
+                    th:text="${example}">
+                </li>
+            </ul>
+
+            <p>
+                Enter one of the available test questions below.
+                Other questions are not supported in offline mode.
+            </p>
+
+        </section>
+
+        <section class="question-box">
+
+            <form id="questionForm"
+                  th:action="@{/submit}"
+                  action="/submit"
+                  method="post"
+                  novalidate>
+
+                <textarea id="question"
+                          name="question"
+                          aria-label="Your question"
+                          placeholder="Ask a question..."
+                          th:placeholder="${testMode}
+                              ? 'Enter an available test question...'
+                              : 'Ask a question...'"
+                          required></textarea>
+
+                <p id="errorMessage"
+                   class="error-message"
+                   role="alert"
+                   hidden>
+                </p>
+
+                <p id="loadingMessage"
+                   class="loading-message"
+                   role="status"
+                   hidden>
+                    Processing your question now. Please wait...
+                </p>
+
+                <div class="form-actions">
+
+                    <button type="reset" id="resetButton">
+                        Reset
+                    </button>
+
+                    <button type="submit" id="submitButton">
+                        Submit Question
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
 </html>
