@@ -7,7 +7,10 @@
           content="width=device-width, initial-scale=1.0">
 
     <title>Database Records</title>
-    <link rel="icon" type="image/svg+xml" href="../Images/brain.svg" th:href="@{/Images/brain.svg}">
+
+    <link rel="icon" type="image/svg+xml"
+          href="../Images/brain.svg"
+          th:href="@{/Images/brain.svg}">
 
     <link rel="stylesheet"
           href="../Css/style.css"
@@ -16,7 +19,10 @@
     <link rel="stylesheet"
           href="../Css/dbadmin.css?v=7"
           th:href="@{/Css/dbadmin.css(v=7)}">
-    <link rel="stylesheet" th:href="@{/Css/admin-sidebar.css}" href="../Css/admin-sidebar.css">
+
+    <link rel="stylesheet"
+          th:href="@{/Css/admin-sidebar.css}"
+          href="../Css/admin-sidebar.css">
 </head>
 
 <body class="dbadmin-page admin-workspace" data-dbadmin-page="view">
@@ -55,6 +61,12 @@
                 <span class="dbadmin-muted">app_user</span>
             </div>
 
+            <div class="dbadmin-stat">
+                <span>Claim Results</span>
+                <strong th:text="${claimResultCount}">0</strong>
+                <span class="dbadmin-muted">claim_result</span>
+            </div>
+
         </section>
 
         <section class="dbadmin-panel">
@@ -85,6 +97,11 @@
                             app_user
                         </option>
 
+                        <option value="claim_result"
+                                th:selected="${selectedTable == 'claim_result'}">
+                            claim_result
+                        </option>
+
                     </select>
                 </label>
 
@@ -103,13 +120,16 @@
             <p class="dbadmin-muted"
                id="dbadmin-row-count"
                aria-live="polite"
-               th:text="${selectedTable == 'saved_query' ? 'Showing ' + #lists.size(queries) + ' saved_query records' : 'Showing ' + #lists.size(users) + ' app_user records'}">
+               th:text="${selectedTable == 'saved_query'
+                   ? 'Showing ' + #lists.size(queries) + ' saved_query records'
+                   : (selectedTable == 'app_user'
+                   ? 'Showing ' + #lists.size(users) + ' app_user records'
+                   : 'Showing ' + #lists.size(claims) + ' claim_result records')}">
             </p>
 
             <div class="dbadmin-table-wrap"
                  id="dbadmin-table-container">
 
-                <!-- Saved Questions Table -->
                 <div th:if="${selectedTable == 'saved_query'}">
 
                     <p class="dbadmin-empty"
@@ -125,6 +145,9 @@
                                 <th>ID</th>
                                 <th>Question</th>
                                 <th>Answer</th>
+                                <th>Hallucination</th>
+                                <th>Accuracy</th>
+                                <th>Coverage</th>
                                 <th>Created At</th>
                             </tr>
                         </thead>
@@ -139,7 +162,25 @@
 
                                 <td th:text="${record.answer}"></td>
 
-                                <td th:text="${record.createdAt != null ? #temporals.format(record.createdAt, 'MM/dd/yyyy HH:mm') : '—'}"></td>
+                                <td th:text="${record.hallucinationScore != null
+                                    ? #numbers.formatDecimal(record.hallucinationScore, 1, 1) + '%'
+                                    : 'N/A'}">
+                                </td>
+
+                                <td th:text="${record.accuracyScore != null
+                                    ? #numbers.formatDecimal(record.accuracyScore, 1, 1) + '%'
+                                    : 'N/A'}">
+                                </td>
+
+                                <td th:text="${record.verificationCoverage != null
+                                    ? #numbers.formatDecimal(record.verificationCoverage, 1, 1) + '%'
+                                    : 'N/A'}">
+                                </td>
+
+                                <td th:text="${record.createdAt != null
+                                    ? #temporals.format(record.createdAt, 'MM/dd/yyyy HH:mm')
+                                    : '—'}">
+                                </td>
 
                             </tr>
 
@@ -149,7 +190,6 @@
 
                 </div>
 
-                <!-- User Accounts Table -->
                 <div th:if="${selectedTable == 'app_user'}">
 
                     <p class="dbadmin-empty"
@@ -186,6 +226,57 @@
 
                 </div>
 
+                <div th:if="${selectedTable == 'claim_result'}">
+
+                    <p class="dbadmin-empty"
+                       th:if="${#lists.isEmpty(claims)}">
+                        No claim results found in PostgreSQL.
+                    </p>
+
+                    <table class="dbadmin-table"
+                           th:unless="${#lists.isEmpty(claims)}">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Saved Query ID</th>
+                                <th>Claim</th>
+                                <th>Verdict</th>
+                                <th>Evidence Source</th>
+                                <th>Explanation</th>
+                                <th>Created At</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="claim : ${claims}">
+
+                                <td th:text="${claim.id}"></td>
+
+                                <td th:text="${claim.savedQuery.id}"></td>
+
+                                <td th:text="${claim.claimText}"></td>
+
+                                <td th:text="${claim.verdict}"></td>
+
+                                <td th:text="${claim.evidenceSource}"></td>
+
+                                <td th:text="${claim.explanation}"></td>
+
+                                <td th:text="${claim.createdAt != null
+                                    ? #temporals.format(claim.createdAt, 'MM/dd/yyyy HH:mm')
+                                    : '—'}">
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
             </div>
 
         </section>
@@ -196,7 +287,7 @@
 
                 <a class="dbadmin-link"
                    href="/dbadmin/update"
-                   th:href="@{/dbadmin/update}">
+                   th:href="@{/dbadmin/update(table=${selectedTable})}">
                     Go to Record Editor →
                 </a>
 
