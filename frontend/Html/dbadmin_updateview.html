@@ -1,19 +1,38 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
     <title>Edit Records</title>
-    <link rel="icon" type="image/svg+xml" href="../Images/brain.svg" th:href="@{/Images/brain.svg}">
-    <link rel="stylesheet" href="../Css/style.css" th:href="@{/Css/style.css}">
-    <link rel="stylesheet" href="../Css/dbadmin.css" th:href="@{/Css/dbadmin.css}">
-    <script src="../JavaScript/dbadmin_data.js" th:src="@{/JavaScript/dbadmin_data.js}" defer></script>
-    <link rel="stylesheet" href="../Css/admin-sidebar.css" th:href="@{/Css/admin-sidebar.css}">
+
+    <link rel="icon" type="image/svg+xml"
+          href="../Images/brain.svg"
+          th:href="@{/Images/brain.svg}">
+
+    <link rel="stylesheet"
+          href="../Css/style.css"
+          th:href="@{/Css/style.css}">
+
+    <link rel="stylesheet"
+          href="../Css/dbadmin.css"
+          th:href="@{/Css/dbadmin.css}">
+
+    <script src="../JavaScript/dbadmin_data.js"
+            th:src="@{/JavaScript/dbadmin_data.js}"
+            defer>
+    </script>
+
+    <link rel="stylesheet"
+          href="../Css/admin-sidebar.css"
+          th:href="@{/Css/admin-sidebar.css}">
 </head>
 
-<body class="dbadmin-page admin-workspace" data-dbadmin-page="update">
+<body class="dbadmin-page admin-workspace"
+      data-dbadmin-page="update">
+
     <aside th:replace="~{Html/fragments/admin-sidebar :: sidebar('db-edit')}"></aside>
 
     <main class="dbadmin-container">
@@ -43,6 +62,7 @@
             <div class="dbadmin-toolbar">
 
                 <label>
+
                     <span class="dbadmin-label">
                         Table
                     </span>
@@ -50,13 +70,27 @@
                     <select class="dbadmin-select"
                             id="dbadmin-table-select">
 
-                        <option value="saved_query">saved_query</option>
-                        <option value="app_user">app_user</option>
+                        <option value="saved_query"
+                                th:selected="${selectedTable == 'saved_query'}">
+                            saved_query
+                        </option>
+
+                        <option value="app_user"
+                                th:selected="${selectedTable == 'app_user'}">
+                            app_user
+                        </option>
+
+                        <option value="claim_result"
+                                th:selected="${selectedTable == 'claim_result'}">
+                            claim_result
+                        </option>
 
                     </select>
+
                 </label>
 
                 <label>
+
                     <span class="dbadmin-label">
                         Record
                     </span>
@@ -64,6 +98,7 @@
                     <select class="dbadmin-select"
                             id="dbadmin-record-select">
                     </select>
+
                 </label>
 
             </div>
@@ -74,29 +109,76 @@
 
             <h2>Edit Record</h2>
 
-            <p th:if="${success}" th:text="${success}" role="status"></p>
-            <p th:if="${error}" th:text="${error}" role="alert"></p>
+            <p th:if="${success}"
+               th:text="${success}"
+               role="status">
+            </p>
 
-            <select id="dbadmin-source-queries" hidden aria-hidden="true">
-                <option th:each="q : ${queries}" th:value="${q.id}"
+            <p th:if="${error}"
+               th:text="${error}"
+               role="alert">
+            </p>
+
+            <select id="dbadmin-source-queries"
+                    hidden
+                    aria-hidden="true">
+
+                <option th:each="q : ${queries}"
+                        th:value="${q.id}"
                         th:attr="data-question=${q.question},data-answer=${q.answer}"
-                        th:text="${q.id + ' — ' + q.question}"></option>
+                        th:text="${q.id + ' — ' + q.question}">
+                </option>
+
             </select>
-            <select id="dbadmin-source-users" hidden aria-hidden="true">
-                <option th:each="u : ${users}" th:value="${u.id}"
+
+            <select id="dbadmin-source-users"
+                    hidden
+                    aria-hidden="true">
+
+                <option th:each="u : ${users}"
+                        th:value="${u.id}"
                         th:attr="data-username=${u.username},data-role=${u.role}"
-                        th:text="${u.id + ' — ' + u.username}"></option>
+                        th:text="${u.id + ' — ' + u.username}">
+                </option>
+
+            </select>
+
+            <select id="dbadmin-source-claims"
+                    hidden
+                    aria-hidden="true">
+
+                <option th:each="c : ${claims}"
+                        th:value="${c.id}"
+                        th:attr="data-claim-text=${c.claimText},
+                                 data-verdict=${c.verdict},
+                                 data-evidence-source=${c.evidenceSource},
+                                 data-explanation=${c.explanation},
+                                 data-query-id=${c.savedQuery.id}"
+                        th:text="${c.id + ' — ' + c.claimText}">
+                </option>
+
             </select>
 
             <form id="dbadmin-edit-form" method="post">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
 
                 <div class="dbadmin-form-grid"
                      id="dbadmin-form-fields">
                 </div>
 
                 <p class="dbadmin-muted">
-                    Primary keys and timestamps are read-only.
+
+                    Primary keys, parent question IDs and timestamps
+                    are read-only.
+
+                    Changing a saved question or answer clears its
+                    old verification results.
+
+                    Claim edits are manual corrections, not new AI checks.
+
                 </p>
 
                 <div class="dbadmin-actions">
@@ -104,19 +186,25 @@
                     <button class="dbadmin-button"
                             type="submit"
                             id="dbadmin-save">
+
                         Save Changes
+
                     </button>
 
                     <button class="dbadmin-button dbadmin-button-danger"
                             type="button"
                             id="dbadmin-delete">
+
                         Delete Record
+
                     </button>
 
                     <button class="dbadmin-button dbadmin-button-secondary"
                             type="button"
                             id="dbadmin-cancel">
+
                         Discard Changes
+
                     </button>
 
                 </div>
@@ -127,8 +215,15 @@
                 </p>
 
             </form>
-            <form id="dbadmin-delete-form" method="post" hidden>
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <form id="dbadmin-delete-form"
+                  method="post"
+                  hidden>
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
             </form>
 
         </section>
@@ -136,4 +231,5 @@
     </main>
 
 </body>
+
 </html>
