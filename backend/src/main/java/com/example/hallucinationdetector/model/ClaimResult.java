@@ -47,7 +47,14 @@ public class ClaimResult {
         this.explanation = explanation;
         this.createdAt = LocalDateTime.now();
     }
+    public void updateDetails(String claimText, String verdict,
+        String evidenceSource, String explanation) {
 
+    this.claimText = claimText;
+    this.verdict = verdict;
+    this.evidenceSource = evidenceSource;
+    this.explanation = explanation;
+    }
     public Long getId() {
         return id;
     }
