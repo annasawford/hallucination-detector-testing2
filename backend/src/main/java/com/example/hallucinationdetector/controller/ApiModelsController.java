@@ -1,3 +1,4 @@
+//runs admin api models page, admin can see api model and status, enter or change API key, and switch btwn live and offline mode
 package com.example.hallucinationdetector.controller;
 
 import com.example.hallucinationdetector.llm.LLMClient;
@@ -93,7 +94,7 @@ public class ApiModelsController {
             RedirectAttributes flash) {
 
         testModeService.setEnabled(enabled);
-
+//show message that matches mode chosen
         if (enabled) {
 
             flash.addFlashAttribute("modeSuccess",
