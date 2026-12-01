@@ -1,3 +1,4 @@
+//adds signed in users username and role to all pages so templetes can show who is logged in
 package com.example.hallucinationdetector.config;
 
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -8,7 +9,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 @ControllerAdvice
 public class AccountAdvice {
-
     @ModelAttribute
     public void addAccountDetails(Authentication authentication, Model model) {
         if (authentication == null
@@ -18,18 +18,18 @@ public class AccountAdvice {
         }
 
         String role = "User";
-
+//iterate thru roles and stops when db admin is found
         for (var authority : authentication.getAuthorities()) {
             if (authority.getAuthority().equals("ROLE_DB_ADMIN")) {
                 role = "Database Admin";
                 break;
             }
-
+//admin only needed if no db admin role found
             if (authority.getAuthority().equals("ROLE_ADMIN")) {
                 role = "Admin";
             }
         }
-
+//make username and role available to templates
         model.addAttribute("signedInUsername", authentication.getName());
         model.addAttribute("signedInRole", role);
     }
