@@ -43,23 +43,91 @@
             </div>
         </section>
 
-        <section class="dataset-card">
+        <section class="dataset-card" id="evaluation">
             <h2>FEVER Dataset</h2>
 
             <span class="tag">Evaluation Dataset</span>
 
             <p>
-                FEVER contains labeled claims that can be used
-                to evaluate how accurately the detector identifies
-                supported, refuted, and unverifiable statements.
+                Test the Java fact checker with 20 FEVER claims and saved Wikipedia reference summaries.
+                This run needs no Gemini key or internet connection.
             </p>
 
             <div class="info">
                 <strong>Purpose:</strong>
-                Evaluate hallucination detection performance.
+                Compare the checker's predictions with the dataset's expected labels.
                 <p><strong>Dataset status:</strong> <span th:text="${feverStatus}">Not checked</span></p>
                 <p th:if="${feverLabels != null}" th:text="${feverLabels}"></p>
             </div>
+
+            <p th:if="${evaluationReady}">
+                <span th:text="${readyCount}">14</span> cases are ready to score;
+                <span th:text="${reviewCount}">6</span> need evidence review and are excluded.
+            </p>
+            <form th:action="@{/admin/datasets/evaluate}" method="post">
+                <button class="evaluation-button" type="submit" th:disabled="${evaluationReady != true}">
+                    Run Evaluation
+                </button>
+            </form>
+            <p class="evaluation-error" role="alert" th:if="${datasetError}" th:text="${datasetError}"></p>
+            <p class="evaluation-error" role="alert" th:if="${evaluationError}" th:text="${evaluationError}"></p>
+            <p class="evaluation-note">
+                A small general-knowledge diagnostic using manually curated evidence, not an official
+                FEVER score or a measure of computer science accuracy. Expected “Not Enough Info” cases
+                are not scored in this sample.
+            </p>
+        </section>
+
+        <section class="dataset-card evaluation-report" th:if="${evaluationReport != null}"
+                 th:with="report=${evaluationReport}" aria-labelledby="evaluation-heading">
+            <h2 id="evaluation-heading">Evaluation Results</h2>
+            <p class="evaluation-note">Java keyword checker · saved evidence only</p>
+            <div class="evaluation-metrics">
+                <div><strong th:text="${report.correct() + ' / ' + report.evaluated()}">0 / 14</strong><span>Correct predictions</span></div>
+                <div><strong th:text="${#numbers.formatDecimal(report.accuracy(), 1, 1) + '%'}">0.0%</strong><span>Accuracy on scored cases</span></div>
+                <div><strong th:text="${report.unresolved()}">0</strong><span>Unresolved predictions</span></div>
+                <div><strong th:text="${report.excluded()}">6</strong><span>Excluded for review</span></div>
+            </div>
+            <p>Unresolved predictions count as incorrect for the scored cases. Finding a related source
+                alone does not establish that a claim is supported.</p>
+            <div class="evaluation-table-wrap" tabindex="0" role="region" aria-label="Scored evaluation cases">
+                <table class="evaluation-table">
+                    <caption th:text="${report.evaluated() + ' scored cases'}">Scored cases</caption>
+                    <thead><tr><th scope="col">Claim &amp; evidence</th><th scope="col">Expected</th><th scope="col">Predicted</th><th scope="col">Result</th></tr></thead>
+                    <tbody>
+                        <tr th:each="result : ${report.results()}" th:if="${result.sample().eligible()}">
+                            <td>
+                                <span th:text="${result.sample().claim()}">Claim</span>
+                                <details class="evaluation-evidence">
+                                    <summary>View saved evidence</summary>
+                                    <p>FEVER ID: <span th:text="${result.sample().id()}"></span></p>
+                                    <div th:each="reference : ${result.sample().references()}">
+                                        <p th:text="${reference.text()}"></p>
+                                        <a th:href="${reference.url()}" th:text="${reference.title()}" target="_blank" rel="noopener noreferrer">Wikipedia revision</a>
+                                    </div>
+                                    <p><strong>Checker selected:</strong> <span th:text="${result.usedEvidence()}"></span></p>
+                                </details>
+                            </td>
+                            <td th:text="${result.sample().expected()}"></td>
+                            <td th:text="${result.predicted()}"></td>
+                            <td><span class="evaluation-outcome" th:classappend="${result.correct() ? 'evaluation-correct' : 'evaluation-incorrect'}" th:text="${result.outcome()}"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <h3>Cases needing review</h3>
+            <p>These retain their original labels. They were not passed to the checker or included in accuracy.</p>
+            <details class="evaluation-review" th:each="result : ${report.results()}" th:if="${!result.sample().eligible()}">
+                <summary th:text="${result.sample().claim()}">Review case</summary>
+                <p>Original label: <strong th:text="${result.sample().expected()}"></strong> · Not evaluated</p>
+                <p th:text="${result.sample().reviewNote()}"></p>
+                <div th:each="reference : ${result.sample().references()}">
+                    <p th:text="${reference.text()}"></p>
+                    <a th:href="${reference.url()}" th:text="${reference.title()}" target="_blank" rel="noopener noreferrer">Context source</a>
+                </div>
+            </details>
+            <p class="evaluation-note">Completed (UTC): <span th:text="${report.completedAt()}"></span>.
+                The latest result is kept in your current login session; it is not saved to the database.</p>
         </section>
 
     </main>

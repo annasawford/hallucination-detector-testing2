@@ -42,3 +42,39 @@ h1 {
             border-radius: 10px;
             color: #49658b;
         }
+.evaluation-button {
+    border: 0;
+    border-radius: 8px;
+    background: #155bd7;
+    color: white;
+    padding: 12px 20px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.evaluation-button:hover { background: #1047ab; }
+.evaluation-button:disabled { background: #687b97; cursor: not-allowed; }
+.evaluation-button:focus-visible, .evaluation-evidence summary:focus-visible,
+.evaluation-review summary:focus-visible { outline: 3px solid #82b0ff; outline-offset: 3px; }
+.evaluation-error { color: #a12424 !important; }
+.evaluation-note { font-size: 13px; }
+.evaluation-report { max-width: 1100px; }
+.evaluation-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+.evaluation-metrics div { padding: 16px; border: 1px solid #d5e2f7; border-radius: 10px; }
+.evaluation-metrics strong { display: block; font-size: 24px; color: #123b78; }
+.evaluation-metrics span { display: block; font-size: 13px; color: #49658b; margin-top: 6px; }
+.evaluation-table-wrap { overflow-x: auto; }
+.evaluation-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.evaluation-table caption { text-align: left; font-weight: 600; padding: 12px 0; }
+.evaluation-table th, .evaluation-table td { text-align: left; padding: 14px 10px; border-bottom: 1px solid #dde6f2; vertical-align: top; }
+.evaluation-table th { background: #f0f5fc; }
+.evaluation-table td:first-child { min-width: 230px; width: 52%; line-height: 1.5; }
+.evaluation-evidence { margin-top: 10px; font-size: 13px; }
+.evaluation-evidence summary, .evaluation-review summary { cursor: pointer; color: #155bd7; }
+.evaluation-outcome { font-weight: 600; }
+.evaluation-correct { color: #16703c; }
+.evaluation-incorrect { color: #a12424; }
+.evaluation-review { padding: 14px 0; border-top: 1px solid #dde6f2; }
+.evaluation-report a { overflow-wrap: anywhere; }
+@media (max-width: 850px) { .evaluation-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .evaluation-metrics { grid-template-columns: 1fr; } }

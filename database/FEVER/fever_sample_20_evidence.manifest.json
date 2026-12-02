@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "dataset_name": "FEVER-derived sample with manually curated Wikipedia references",
+  "source_file": "fever_sample_20.jsonl",
+  "source_sha256": "3de012d18ae1f562730dca944e544b442a92e27e4b1ad9dbfd29087b2742dea4",
+  "evidence_file": "fever_sample_20_evidence.jsonl",
+  "evidence_sha256": "43ba78584802ce4b4768827810db49e5fc5fa587052cdb09ac07ad960425cf0a",
+  "prepared_at_utc": "2026-12-02T17:47:49.3809782Z",
+  "record_count": 20,
+  "ready_count": 14,
+  "review_required_count": 6,
+  "evaluation_scope": "Diagnostic classification against manually aligned evidence; not official FEVER scoring, retrieval evaluation, or CS-domain accuracy",
+  "nei_policy": "Original NOT ENOUGH INFO records retain context but are excluded from scoring pending explicit review",
+  "original_labels_preserved": true,
+  "original_claims_preserved": true,
+  "checker_predictions_used_for_curation": false,
+  "references": [
+    "https://fever.ai/dataset/fever.html",
+    "https://fever.ai/download/fever/license.html",
+    "https://en.wikipedia.org/wiki/Wikipedia:Copyrights"
+  ]
+}
