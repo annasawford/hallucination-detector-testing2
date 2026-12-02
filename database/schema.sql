@@ -75,3 +75,20 @@ CREATE INDEX IF NOT EXISTS idx_app_user_role
     ON app_user(role);
 
 COMMIT;
+
+-- Demo seed data (safe to run more than once)
+-- demo_user / DemoUser123!  |  admin_demo / AdminDemo123!  |  dbadmin_demo / DbAdminDemo123!
+BEGIN;
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+INSERT INTO app_user (username, password_hash, role)
+SELECT v.username, crypt(v.pw, gen_salt('bf', 10)), v.role
+FROM (VALUES
+    ('demo_user',    'DemoUser123!',    'USER'),
+    ('admin_demo',   'AdminDemo123!',   'ADMIN'),
+    ('dbadmin_demo', 'DbAdminDemo123!', 'DB_ADMIN')
+) AS v(username, pw, role)
+WHERE NOT EXISTS (SELECT 1 FROM app_user u WHERE u.username = v.username);
+
+COMMIT;
