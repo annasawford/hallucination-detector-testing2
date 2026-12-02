@@ -28,6 +28,10 @@ public class QuestionController {
     private static final Logger log =
             LoggerFactory.getLogger(QuestionController.class);
 
+    private static final int MAX_QUESTION_LENGTH = 1000;
+    private static final int MAX_ANSWER_LENGTH = 10000;
+    private static final int MAX_CLAIMS = 20;
+
     private final LLMClient llm;
     private final ClaimExtractor extractor;
     private final ClaimVerifier verifier;
@@ -60,31 +64,37 @@ public class QuestionController {
         model.addAttribute("exampleQuestions",
                 testModeService.getExampleQuestions());
 
+        model.addAttribute("mode", "generate");
+        model.addAttribute("question", "");
+        model.addAttribute("manualAnswer", "");
+
         return "Html/index";
     }
 
     @PostMapping("/submit")
     public String submit(
             @RequestParam("question") String question,
+            @RequestParam(value = "mode",
+                    defaultValue = "generate") String mode,
+            @RequestParam(value = "manualAnswer",
+                    defaultValue = "") String manualAnswer,
             Model model,
             Authentication authentication) {
 
         boolean offline = testModeService.isEnabled();
+        boolean manual = "manual".equalsIgnoreCase(mode);
 
         model.addAttribute("question", question);
+        model.addAttribute("manualAnswer", manualAnswer);
+        model.addAttribute("mode",
+                manual && !offline ? "manual" : "generate");
+
         model.addAttribute("testMode", offline);
 
         model.addAttribute("exampleQuestions",
                 testModeService.getExampleQuestions());
 
-        if (question == null || question.isBlank()) {
-
-            return showError(model,
-                    "Please enter a question.");
-        }
-
-        question = question.trim();
-
+        // Verify that the user is authenticated.
         if (authentication == null
                 || !authentication.isAuthenticated()) {
 
@@ -96,9 +106,41 @@ public class QuestionController {
                 .orElseThrow(() ->
                         new AccessDeniedException("User not found"));
 
+        // Validate the selected mode.
+        if (!manual && !"generate".equalsIgnoreCase(mode)) {
+
+            return showError(model,
+                    "Invalid verification mode.");
+        }
+
+        // Offline Test Mode takes priority when enabled by an admin.
+        if (offline && manual) {
+
+            return showError(model,
+                    "Offline Test Mode is currently active. "
+                    + "Please enter an available demonstration question.");
+        }
+
+        // Validate the question.
+        if (question == null || question.isBlank()) {
+
+            return showError(model,
+                    "Please enter a question.");
+        }
+
+        question = question.trim();
+
+        if (question.length() > MAX_QUESTION_LENGTH) {
+
+            return showError(model,
+                    "Questions cannot exceed "
+                    + MAX_QUESTION_LENGTH + " characters.");
+        }
+
         String answer;
         List<VerifiedClaim> claims;
 
+        // OFFLINE TEST MODE
         if (offline) {
 
             answer = testModeService.generateAnswer(question);
@@ -110,6 +152,18 @@ public class QuestionController {
                         + "Try: What is Java? or What is an IPv4 address?");
             }
 
+        // MANUAL MODE
+        } else if (manual) {
+
+            if (manualAnswer == null || manualAnswer.isBlank()) {
+
+                return showError(model,
+                        "Please enter an AI-generated answer.");
+            }
+
+            answer = manualAnswer.trim();
+
+        // GENERATE MODE
         } else {
 
             answer = llm.askLLM("""
@@ -120,87 +174,107 @@ public class QuestionController {
                 Question: %s
                 """.formatted(question));
 
+            // Automatically switch to Manual Mode if Gemini fails.
             if (isInvalidAnswer(answer)) {
 
-                String fallbackAnswer =
-                        testModeService.generateAnswer(question);
+                model.addAttribute("mode", "manual");
 
-                if (fallbackAnswer == null) {
+                model.addAttribute("question", question);
 
-                    return showError(model,
-                            "Gemini is currently unavailable. "
-                            + "Try an offline demonstration question: "
-                            + "What is Java? or What is an IPv4 address?");
-                }
-
-                answer = fallbackAnswer;
-                offline = true;
-
-                model.addAttribute("modeNotice",
-                        "Gemini could not generate an answer. "
-                        + "Offline demonstration mode was used instead.");
+                return showError(model,
+                        "Gemini is currently unavailable. "
+                        + "The application has switched to Manual Mode. "
+                        + "Please paste an AI-generated answer to continue.");
             }
         }
 
+        // Validate answer length.
+        if (answer.length() > MAX_ANSWER_LENGTH) {
+
+            return showError(model,
+                    "Answers cannot exceed "
+                    + MAX_ANSWER_LENGTH + " characters.");
+        }
+
+        // Extract individual factual claims.
         List<String> extractedClaims =
                 extractor.extractClaims(answer);
+
+        if (extractedClaims.isEmpty()) {
+
+            return showError(model,
+                    "No factual claims could be extracted from the answer.");
+        }
+
+        if (extractedClaims.size() > MAX_CLAIMS) {
+
+            return showError(model,
+                    "Answers cannot contain more than "
+                    + MAX_CLAIMS + " extracted claims. "
+                    + "Please provide a shorter answer.");
+        }
+
+        // Determine which verification method to use.
+        String verificationMethod;
 
         if (offline) {
 
             claims = testModeService.verifyClaims(
                     question, extractedClaims);
 
+            verificationMethod = "FactChecker - Local Evidence";
+
+        } else if (manual) {
+
+            // Manual Mode uses live Wikipedia evidence and FactChecker.
+            claims = verifier.verifyWithFactChecker(
+                    question, extractedClaims);
+
+            verificationMethod = "FactChecker - Wikipedia";
+
+            model.addAttribute("modeNotice",
+                    "Manual Mode was used. Claims were verified "
+                    + "using FactChecker and live Wikipedia evidence.");
+
         } else {
 
+            // Generate Mode normally uses Gemini for verification.
             claims = verifier.verify(question, extractedClaims);
+
+            verificationMethod = "Gemini - Wikipedia";
 
             boolean verificationFailed = claims.stream()
                     .anyMatch(claim ->
                             "Unchecked".equalsIgnoreCase(
                                     claim.getLabel()));
 
+            // Fall back to FactChecker if Gemini verification fails.
             if (verificationFailed) {
 
-                String fallbackAnswer =
-                        testModeService.generateAnswer(question);
+                claims = verifier.verifyWithFactChecker(
+                        question, extractedClaims);
 
-                if (fallbackAnswer != null) {
+                verificationMethod = "FactChecker - Wikipedia";
 
-                    answer = fallbackAnswer;
-                    offline = true;
-
-                    extractedClaims =
-                            extractor.extractClaims(answer);
-
-                    claims = testModeService.verifyClaims(
-                            question, extractedClaims);
-
-                    model.addAttribute("modeNotice",
-                            "Live verification was unsuccessful. "
-                            + "Offline demonstration mode was used instead.");
-
-                } else {
-
-                    model.addAttribute("modeNotice",
-                            "Some claims could not be verified. "
-                            + "Unchecked claims are counted as unresolved.");
-                }
+                model.addAttribute("modeNotice",
+                        "Gemini verification was unavailable or returned "
+                        + "an invalid response. The application used "
+                        + "FactChecker and Wikipedia evidence instead.");
             }
         }
 
+        // Clearly identify predefined offline answers.
         if (offline) {
 
             answer = "[OFFLINE TEST MODE - Predefined sample answer]\n\n"
                     + answer;
 
-            if (!model.containsAttribute("modeNotice")) {
-
-                model.addAttribute("modeNotice",
-                        "This demonstration uses predefined answers "
-                        + "and local reference evidence.");
-            }
+            model.addAttribute("modeNotice",
+                    "This demonstration uses predefined answers "
+                    + "and local reference evidence.");
         }
 
+        // Dynamically calculate the verification scores.
         VerificationSummary summary =
                 VerificationSummary.from(claims);
 
@@ -208,7 +282,10 @@ public class QuestionController {
         model.addAttribute("claims", claims);
         model.addAttribute("summary", summary);
         model.addAttribute("testMode", offline);
+        model.addAttribute("manualMode", manual);
+        model.addAttribute("verificationMethod", verificationMethod);
 
+        // Save the question, answer, scores, and claim results.
         try {
 
             boolean detailsSaved = historyService.save(
@@ -233,6 +310,7 @@ public class QuestionController {
         return "Html/results";
     }
 
+    // Determines whether Gemini returned an invalid response.
     private boolean isInvalidAnswer(String answer) {
 
         return answer == null
@@ -240,14 +318,11 @@ public class QuestionController {
                 || answer.startsWith("Error:");
     }
 
+    // Returns the user to the question form with an error message.
     private String showError(Model model, String message) {
 
-        model.addAttribute("answer", message);
-        model.addAttribute("claims", List.of());
+        model.addAttribute("formError", message);
 
-        model.addAttribute("summary",
-                VerificationSummary.from(List.of()));
-
-        return "Html/results";
+        return "Html/index";
     }
 }
