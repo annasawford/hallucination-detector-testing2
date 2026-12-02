@@ -1,4 +1,5 @@
 package com.example.hallucinationdetector.controller;
+import java.nio.charset.StandardCharsets;
 import com.example.hallucinationdetector.repository.SavedQueryRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller 
 public class AuthController {
+    private static final int MAX_USERNAME_LENGTH = 255;
+    private static final int MAX_PASSWORD_BYTES = 72;
     
     private final AppUserRepository repository;
     private final SavedQueryRepository savedQueryRepository;
@@ -95,8 +98,20 @@ public String showAdmin(Model model) {
             return "Html/register";
         }
 
+        // Match the database column limit before attempting to save an account.
+        if (username.length() > MAX_USERNAME_LENGTH) {
+            model.addAttribute("error", "Usernames cannot exceed 255 characters.");
+            return "Html/register";
+        }
+
         if (password.length() < 8) {
             model.addAttribute("error", "Password must contain at least 8 characters.");
+            return "Html/register";
+        }
+
+        // BCrypt limits UTF-8 bytes, so accented characters and emoji need this server-side check.
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            model.addAttribute("error", "Password is too long. Please use a shorter password.");
             return "Html/register";
         }
 
