@@ -1,5 +1,7 @@
 package com.example.hallucinationdetector.controller;
 import java.nio.charset.StandardCharsets;
+import java.sql.SQLException;
+import org.springframework.dao.DataIntegrityViolationException;
 import com.example.hallucinationdetector.repository.SavedQueryRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -136,7 +138,18 @@ public String showAdmin(Model model) {
 
         AppUser user = new AppUser(username, passwordHash, role);
 
-        repository.save(user);
+        try {
+            repository.save(user);
+        } catch (DataIntegrityViolationException ex) {
+            // Another registration may have taken the username after the availability check.
+            // Other constraint failures must retain the general database error response.
+            if (!(ex.getMostSpecificCause() instanceof SQLException sql)
+                    || !"23505".equals(sql.getSQLState())) {
+                throw ex;
+            }
+            model.addAttribute("error", "That username is already taken.");
+            return "Html/register";
+        }
 
         return "redirect:/login";
     }
