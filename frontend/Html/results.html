@@ -368,6 +368,7 @@ h1 {
 
     <h1>Verification Result</h1>
 
+    <!-- Offline Test Mode notice -->
     <section class="offline-notice"
              th:if="${testMode == true}">
 
@@ -390,18 +391,50 @@ h1 {
 
     </section>
 
+    <!-- Manual Mode and Gemini fallback notices -->
     <section class="system-notice"
              th:if="${testMode != true and modeNotice != null}"
              th:text="${modeNotice}"
              role="status">
     </section>
 
+    <!-- Database or system error notices -->
     <section class="system-notice"
              th:if="${notice != null}"
              th:text="${notice}"
              role="alert">
     </section>
 
+    <!-- Display the verification method used -->
+    <section class="card"
+             th:if="${verificationMethod != null}">
+
+        <h2>Verification Method</h2>
+
+        <p th:text="${verificationMethod}">
+            Gemini - Wikipedia
+        </p>
+
+        <p class="score-note"
+           th:if="${manualMode == true}">
+            This answer was manually submitted by the user.
+        </p>
+
+        <p class="score-note"
+           th:if="${verificationMethod == 'FactChecker - Wikipedia'}">
+
+            Claims were verified using word overlap and
+            numerical comparisons against live Wikipedia
+            evidence without relying on Gemini.
+
+            FactChecker uses rule-based verification and
+            may not detect all factual errors.
+
+        </p>
+
+    </section>
+
+    <!-- Original question -->
     <section class="card">
 
         <h2>Your Question</h2>
@@ -412,6 +445,7 @@ h1 {
 
     </section>
 
+    <!-- Hallucination score -->
     <section class="card verdict"
              th:if="${summary != null and summary.hallucinationScore != null}"
              th:with="score=${summary.hallucinationScore}"
@@ -454,6 +488,7 @@ h1 {
 
     </section>
 
+    <!-- Handle answers without definitive verdicts -->
     <section class="card"
              th:if="${summary == null or summary.hallucinationScore == null}">
 
@@ -465,6 +500,7 @@ h1 {
 
     </section>
 
+    <!-- Verification breakdown -->
     <section class="card" th:if="${summary != null}">
 
         <h2>📊 Verification Breakdown</h2>
@@ -569,13 +605,16 @@ h1 {
 
     </section>
 
+    <!-- Display the answer and identify its origin -->
     <section class="card">
 
         <h2 th:text="${summary == null or summary.totalClaims == 0
             ? 'System Response'
             : (testMode == true
                 ? 'Predefined Test Answer'
-                : 'AI-Generated Answer')}">
+                : (manualMode == true
+                    ? 'Manually Submitted AI Answer'
+                    : 'AI-Generated Answer'))}">
 
             AI-Generated Answer
 
@@ -589,6 +628,7 @@ h1 {
 
     </section>
 
+    <!-- Individual claim verdicts and evidence -->
     <section class="card">
 
         <h2>📖 Claim Verification &amp; Sources</h2>
@@ -627,9 +667,9 @@ h1 {
 
                 <h3 th:text="${testMode == true
                     ? 'Local Test Evidence'
-                    : 'Supporting Evidence'}">
+                    : 'Wikipedia Evidence'}">
 
-                    Supporting Evidence
+                    Wikipedia Evidence
 
                 </h3>
 
@@ -640,6 +680,7 @@ h1 {
 
                 </p>
 
+                <!-- Link to Wikipedia when live evidence is available -->
                 <a th:if="${testMode != true and claim.source != null
                        and (#strings.startsWith(claim.source, 'https://')
                        or #strings.startsWith(claim.source, 'http://'))}"
@@ -652,6 +693,7 @@ h1 {
 
                 </a>
 
+                <!-- Handle missing evidence sources -->
                 <p th:if="${testMode != true and
                        (claim.source == null or
                        (!#strings.startsWith(claim.source, 'https://')
@@ -664,6 +706,7 @@ h1 {
 
                 </p>
 
+                <!-- Display the verification explanation -->
                 <div class="explanation"
                      th:if="${claim.explanation != null
                          and !#strings.isEmpty(claim.explanation)}">
