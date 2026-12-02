@@ -74,8 +74,8 @@
         <h1>Hallucination Detector</h1>
 
         <p>
-            Ask a question and explore the reliability
-            of AI-generated answers.
+            Generate an AI answer or submit your own
+            to explore its reliability.
         </p>
 
         <span class="operating-mode live-mode"
@@ -127,6 +127,49 @@
                   method="post"
                   novalidate>
 
+                <!-- Mode selector -->
+                <div class="mode-selector"
+                     th:unless="${testMode}">
+
+                    <label for="mode">
+                        Select Operating Mode
+                    </label>
+
+                    <select id="mode" name="mode">
+
+                        <option value="generate"
+                                th:selected="${mode != 'manual'}">
+                            Generate Mode
+                        </option>
+
+                        <option value="manual"
+                                th:selected="${mode == 'manual'}">
+                            Manual Mode
+                        </option>
+
+                    </select>
+
+                    <p id="modeDescription"
+                       class="mode-description"
+                       th:text="${mode == 'manual'}
+                           ? 'Submit your own AI-generated answer for verification.'
+                           : 'Generate and verify an answer using Gemini.'">
+                        Generate and verify an answer using Gemini.
+                    </p>
+
+                </div>
+
+                <!-- Offline mode uses predefined questions -->
+                <input type="hidden"
+                       name="mode"
+                       value="generate"
+                       th:if="${testMode}">
+
+                <!-- Question input -->
+                <label for="question">
+                    Enter your question:
+                </label>
+
                 <textarea id="question"
                           name="question"
                           aria-label="Your question"
@@ -134,19 +177,58 @@
                           th:placeholder="${testMode}
                               ? 'Enter an available test question...'
                               : 'Ask a question...'"
+                          th:text="${question}"
+                          maxlength="1000"
                           required></textarea>
 
+                <!-- Manual answer input -->
+                <div id="manualAnswerSection"
+                     class="manual-answer-section"
+                     th:unless="${testMode}"
+                     th:hidden="${mode != 'manual'}">
+
+                    <label for="manualAnswer">
+                        Enter your AI-generated answer:
+                    </label>
+
+                    <textarea id="manualAnswer"
+                              name="manualAnswer"
+                              placeholder="Paste an AI-generated answer here..."
+                              th:text="${manualAnswer}"
+                              th:required="${mode == 'manual'}"
+                              th:disabled="${mode != 'manual'}"
+                              maxlength="10000"
+                              rows="8"></textarea>
+
+                    <p class="mode-description">
+                        Your answer will be verified using
+                        live Wikipedia evidence and the
+                        system's Java FactChecker algorithm.
+                    </p>
+
+                </div>
+
+                <!-- Backend error message -->
+                <p id="serverError"
+                   class="error-message"
+                   role="alert"
+                   th:if="${formError != null}"
+                   th:text="${formError}">
+                </p>
+
+                <!-- Frontend validation error -->
                 <p id="errorMessage"
                    class="error-message"
                    role="alert"
                    hidden>
                 </p>
 
+                <!-- Loading message -->
                 <p id="loadingMessage"
                    class="loading-message"
                    role="status"
                    hidden>
-                    Processing your question now. Please wait...
+                    Processing your request...
                 </p>
 
                 <div class="form-actions">
@@ -155,8 +237,14 @@
                         Reset
                     </button>
 
-                    <button type="submit" id="submitButton">
-                        Submit Question
+                    <button type="submit"
+                            id="submitButton"
+                            th:text="${testMode}
+                                ? 'Submit Question'
+                                : (${mode == 'manual'}
+                                    ? 'Verify Answer'
+                                    : 'Generate &amp; Verify')">
+                        Generate &amp; Verify
                     </button>
 
                 </div>
