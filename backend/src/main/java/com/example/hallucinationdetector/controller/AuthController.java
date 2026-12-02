@@ -93,7 +93,7 @@ public String showAdmin(Model model) {
 
 
     @PostMapping("/register")
-    public String register(@RequestParam String username, @RequestParam String password, @RequestParam String confirmPassword, @RequestParam String role, Model model) {
+    public String register(@RequestParam String username, @RequestParam String password, @RequestParam String confirmPassword, Model model) {
 
         if (username.isBlank()) {
             model.addAttribute("error", "Please enter a username");
@@ -122,13 +122,6 @@ public String showAdmin(Model model) {
             return "Html/register";
         }
 
-        if (!role.equals("USER")
-            && !role.equals("ADMIN")
-            && !role.equals("DB_ADMIN")) {
-        model.addAttribute("error", "Please choose a valid account type.");
-        return "Html/register";
-        }
-
         if (repository.findByUsername(username).isPresent()) {
             model.addAttribute("error", "That username is already taken.");
             return "Html/register";
@@ -136,7 +129,8 @@ public String showAdmin(Model model) {
 
         String passwordHash = passwordEncoder.encode(password);
 
-        AppUser user = new AppUser(username, passwordHash, role);
+        // Public registration cannot grant privileges, including through forged form parameters.
+        AppUser user = new AppUser(username, passwordHash, "USER");
 
         try {
             repository.save(user);

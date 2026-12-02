@@ -14,6 +14,7 @@ import com.example.hallucinationdetector.repository.SavedQueryRepository;
 import com.example.hallucinationdetector.service.DatabaseRecordService;
 import java.util.Optional;
 import java.sql.SQLException;
+import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -149,6 +150,34 @@ class DatabaseErrorHandlerTest {
     }
 
     @Test
+    void registrationFormHasNoRoleSelector() throws Exception {
+        String html = mvc.perform(get("/register")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertFalse(html.contains("name=\"role\"") || html.contains("account-type"));
+    }
+
+    @Test
+    void normalRegistrationWithoutARoleCreatesARegularUser() throws Exception {
+        when(passwords.encode(anyString())).thenReturn("test-hash");
+        mvc.perform(registration()).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
+        ArgumentCaptor<AppUser> saved = ArgumentCaptor.forClass(AppUser.class);
+        verify(users).save(saved.capture());
+        assertEquals("USER", saved.getValue().getRole());
+    }
+
+    @Test
+    void forgedRoleParametersCannotGrantAdministrativeAccess() throws Exception {
+        when(passwords.encode(anyString())).thenReturn("test-hash");
+        for (String role : new String[] { "ADMIN", "DB_ADMIN", "UNKNOWN" }) {
+            mvc.perform(registration().param("role", role)).andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/login"));
+        }
+        ArgumentCaptor<AppUser> saved = ArgumentCaptor.forClass(AppUser.class);
+        verify(users, times(3)).save(saved.capture());
+        assertTrue(saved.getAllValues().stream().allMatch(user -> user.getRole().equals("USER")));
+    }
+
+    @Test
     void successfulRecordPageAndAccessRestrictionsStillWork() throws Exception {
         mvc.perform(get("/dbadmin/database").session(login("DB_ADMIN"))).andExpect(status().isOk());
         mvc.perform(get("/dbadmin/database").session(login("USER"))).andExpect(status().isForbidden());
@@ -156,8 +185,7 @@ class DatabaseErrorHandlerTest {
 
     private MockHttpServletRequestBuilder registration() throws Exception {
         return withCsrf(post("/register").param("username", "new-user")
-                .param("password", "ValidPassword2026!").param("confirmPassword", "ValidPassword2026!")
-                .param("role", "USER"), new MockHttpSession());
+                .param("password", "ValidPassword2026!").param("confirmPassword", "ValidPassword2026!"), new MockHttpSession());
     }
 
     private MockHttpServletRequestBuilder withCsrf(MockHttpServletRequestBuilder request, MockHttpSession session) throws Exception {

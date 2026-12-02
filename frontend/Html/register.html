@@ -24,16 +24,6 @@
         
         <form id="register-form" action="/register" th:action="@{/register}" method="post">
             <div class="form-group">
-                <label for="account-type">Account type</label>
-                <select id="account-type" name="role" required>
-                    <option value="">Choose an account type</option>
-                    <option value="USER">User</option>
-                    <option value="ADMIN">Admin</option>
-                    <option value="DB_ADMIN">Database Admin</option>
-                </select>
-            </div>
-
-            <div class="form-group">
                 <label for="username">Username</label>
                 <input type="text" id="username" name="username"
                autocomplete="username" maxlength="255" required>

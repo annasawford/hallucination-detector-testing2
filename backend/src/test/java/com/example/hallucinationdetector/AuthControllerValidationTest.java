@@ -62,13 +62,13 @@ class AuthControllerValidationTest {
     }
 
     private void assertRejected(String username, String password, String error) {
-        assertEquals("Html/register", controller.register(username, password, password, "USER", model));
+        assertEquals("Html/register", controller.register(username, password, password, model));
         assertEquals(error, model.get("error"));
         verifyNoInteractions(users, passwords);
     }
 
     private void assertAccepted(String username, String password) {
-        assertEquals("redirect:/login", controller.register(username, password, password, "USER", model));
+        assertEquals("redirect:/login", controller.register(username, password, password, model));
         ArgumentCaptor<AppUser> saved = ArgumentCaptor.forClass(AppUser.class);
         verify(users).save(saved.capture());
         assertEquals(username, saved.getValue().getUsername());
