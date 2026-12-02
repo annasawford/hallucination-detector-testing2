@@ -364,3 +364,104 @@ button:disabled {
         padding: 30px 16px;
     }
 }
+/* =========================================
+   GENERATE MODE AND MANUAL MODE
+   ========================================= */
+
+/* Mode selector container */
+
+.home-page .mode-selector {
+    margin-bottom: 24px;
+    padding: 18px;
+    background: #f7fbff;
+    border: 1px solid #d4e4f7;
+    border-radius: 12px;
+    text-align: left;
+}
+
+/* Mode dropdown */
+
+.home-page .mode-selector select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    background: #ffffff;
+    color: #102d58;
+    border: 1px solid #c6daf4;
+    border-radius: 10px;
+    font-size: 16px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.home-page .mode-selector select:focus {
+    outline: none;
+    border-color: #2879df;
+    box-shadow: 0 0 0 3px rgba(40, 121, 223, 0.12);
+}
+
+/* Description of the selected mode */
+
+.home-page .mode-description {
+    color: #536e94;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-top: 10px;
+    margin-bottom: 0;
+}
+
+/* Manual answer section */
+
+.home-page .manual-answer-section {
+    margin-top: 24px;
+    text-align: left;
+}
+
+.home-page #manualAnswer {
+    min-height: 220px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+/* Error messages */
+
+.home-page .question-box .error-message {
+    padding: 12px 16px;
+    background: #fff1f0;
+    border: 1px solid #f1b4b0;
+    border-radius: 10px;
+    color: #b42318;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+    margin-top: 16px;
+}
+
+/* Loading messages */
+
+.home-page .question-box .loading-message {
+    padding: 12px 16px;
+    background: #eef6ff;
+    border: 1px solid #c6daf4;
+    border-radius: 10px;
+    color: #1766c8;
+    font-size: 14px;
+    margin-top: 16px;
+}
+
+/* Mobile layout */
+
+@media (max-width: 640px) {
+    .home-page .mode-selector {
+        padding: 14px;
+    }
+
+    .home-page #manualAnswer {
+        min-height: 180px;
+    }
+
+    .home-page .form-actions button {
+        flex: 1;
+    }
+}
