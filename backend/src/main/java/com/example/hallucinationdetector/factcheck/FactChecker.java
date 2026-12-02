@@ -12,6 +12,7 @@ import java.util.Set;
  *   2. For every source sentence, score = share of the claim's important words found in it.
  *   3. The source with the highest score is the best source
  *   4. If the best source has too little overlap: unsupported (no evidence)
+ *      If claim and evidence have different negation: unsupported (ambiguous wording)
  *      If the claim and the best source have different numbers: contradicted
  *      If the overlap is high enough: supported
  *      Otherwise: unsupported
@@ -28,7 +29,9 @@ public class FactChecker {
     private static final Set<String> STOP_WORDS = Set.of(
             "a", "an", "the", "is", "are", "was", "were", "be", "been", "of", "in", "on", "at", "by",
             "for", "to", "and", "or", "it", "its", "that", "this", "as", "with", "from", "has", "have",
-            "had", "which", "who", "than", "then", "so", "not", "but", "into", "also");
+            "had", "which", "who", "than", "then", "so", "but", "into", "also");
+    private static final Set<String> NEGATION = Set.of(
+            "not", "no", "never", "without", "cannot", "neither", "nor");
 
     public VerificationResult verifyClaim(String claim, List<String> sources) {
         Set<String> claimWords = tokenize(claim);
@@ -37,6 +40,7 @@ public class FactChecker {
 
         if (sources != null && !claimWords.isEmpty()) {
             for (String source : sources) {
+                if (source == null || source.isBlank()) continue;
                 double score = coverage(claimWords, tokenize(source));
                 if (score > bestScore) {
                     bestScore = score;
@@ -48,11 +52,23 @@ public class FactChecker {
         if (bestScore < RELEVANCE_THRESHOLD) {
             return new VerificationResult(NO_SOURCE, bestScore, UNSUPPORTED);
         }
-        if (numbersConflict(claimWords, tokenize(bestSource))) {
+        Set<String> sourceWords = tokenize(bestSource);
+        // Similar vocabulary is not support when one statement is negated.
+        // Scope is deliberately not guessed; differing negation stays unresolved.
+        if (!negations(claimWords).equals(negations(sourceWords))) {
+            return new VerificationResult(bestSource, bestScore, UNSUPPORTED);
+        }
+        if (numbersConflict(claimWords, sourceWords)) {
             return new VerificationResult(bestSource, bestScore, CONTRADICTED);
         }
         String label = bestScore >= SUPPORT_THRESHOLD ? SUPPORTED : UNSUPPORTED;
         return new VerificationResult(bestSource, bestScore, label);
+    }
+
+    private Set<String> negations(Set<String> words) {
+        Set<String> result = new HashSet<>(words);
+        result.retainAll(NEGATION);
+        return result;
     }
 
     /** Share (0.0 to 1.0) of the claim's words that also appear in the source. */
@@ -90,7 +106,10 @@ public class FactChecker {
         if (text == null) {
             return words;
         }
-        for (String word : text.toLowerCase(Locale.ROOT).split("[^a-z0-9]+")) {
+        String normalized = text.toLowerCase(Locale.ROOT).replace('\u2019', '\'')
+                .replace("can't", "can not").replace("won't", "will not")
+                .replaceAll("n't\\b", " not");
+        for (String word : normalized.split("[^a-z0-9]+")) {
             boolean isNumber = word.matches("\\d+");
             if ((word.length() > 1 || isNumber) && !STOP_WORDS.contains(word)) {
                 words.add(word);
