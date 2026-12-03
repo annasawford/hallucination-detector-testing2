@@ -90,54 +90,46 @@ public String showAdmin(Model model) {
 }
 
 
-    @PostMapping("/register")
-    public String register(@RequestParam String username, @RequestParam String password, @RequestParam String confirmPassword, @RequestParam String role, Model model) {
+        @PostMapping("/register")
+    public String register(@RequestParam String username,
+                           @RequestParam String password,
+                           @RequestParam String confirmPassword,
+                           Model model) {
+
+        username = username.trim();
 
         if (username.isBlank()) {
-            model.addAttribute("error", "Please enter a username");
-            return "Html/register";
+            return registerError(model, "Please enter a username");
         }
-
-        // Match the database column limit before attempting to save an account.
-        if (username.length() > MAX_USERNAME_LENGTH) {
-            model.addAttribute("error", "Usernames cannot exceed 255 characters.");
-            return "Html/register";
+        if (!username.matches("[A-Za-z0-9_.-]{3,50}")) {
+            return registerError(model,
+                    "Username must be 3-50 characters: letters, numbers, '_', '.' or '-'.");
         }
-
         if (password.length() < 8) {
-            model.addAttribute("error", "Password must contain at least 8 characters.");
-            return "Html/register";
+            return registerError(model, "Password must contain at least 8 characters.");
         }
-
-        // BCrypt limits UTF-8 bytes, so accented characters and emoji need this server-side check.
-        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-            model.addAttribute("error", "Password is too long. Please use a shorter password.");
-            return "Html/register";
+        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            return registerError(model, "Password must be at most 72 characters.");
         }
-
         if (!password.equals(confirmPassword)) {
-            model.addAttribute("error", "Passwords do not match.");
-            return "Html/register";
+            return registerError(model, "Passwords do not match.");
         }
-
-        if (!role.equals("USER")
-            && !role.equals("ADMIN")
-            && !role.equals("DB_ADMIN")) {
-        model.addAttribute("error", "Please choose a valid account type.");
-        return "Html/register";
-        }
-
         if (repository.findByUsername(username).isPresent()) {
-            model.addAttribute("error", "That username is already taken.");
-            return "Html/register";
+            return registerError(model, "That username is already taken.");
         }
 
-        String passwordHash = passwordEncoder.encode(password);
-
-        AppUser user = new AppUser(username, passwordHash, role);
-
-        repository.save(user);
+        try {
+            repository.save(new AppUser(username, passwordEncoder.encode(password), "USER"));
+        } catch (org.springframework.dao.DataAccessException ex) {
+            return registerError(model,
+                    "The account could not be created. Please try again later.");
+        }
 
         return "redirect:/login";
+    }
+
+    private String registerError(Model model, String message) {
+        model.addAttribute("error", message);
+        return "Html/register";
     }
 }
