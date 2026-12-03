@@ -46,9 +46,9 @@ class AuthControllerValidationTest {
     void oversizedUsernameIsRejectedBeforeHashingOrSaving() {
 
         assertRejected(
-                "u".repeat(256),
+                "u".repeat(51),
                 "ValidPassword2026!",
-                "Usernames cannot exceed 255 characters.");
+                "Username must be 3-50 characters: letters, numbers, '_', '.' or '-'.");
     }
 
     @Test
@@ -74,8 +74,32 @@ class AuthControllerValidationTest {
     void exactUsernameAndAsciiPasswordBoundariesCanRegister() {
 
         assertAccepted(
-                "u".repeat(255),
+                "u".repeat(50),
                 "a".repeat(72));
+    }
+
+    @Test
+    void usernameBelowThreeCharactersIsRejectedBeforeHashingOrSaving() {
+        assertRejected("ab", "ValidPassword2026!",
+                "Username must be 3-50 characters: letters, numbers, '_', '.' or '-'.");
+    }
+
+    @Test
+    void invalidUsernameCharactersAreRejectedBeforeHashingOrSaving() {
+        for (String name : new String[] { "two words", "alice<script>", "caf\u00e9" }) {
+            assertRejected(name, "ValidPassword2026!",
+                    "Username must be 3-50 characters: letters, numbers, '_', '.' or '-'.");
+        }
+    }
+
+    @Test
+    void usernameAtTheMinimumLengthCanRegister() {
+        assertAccepted("abc", "ValidPassword2026!");
+    }
+
+    @Test
+    void surroundingUsernameWhitespaceIsTrimmedBeforeSaving() {
+        assertAccepted("  student  ", "ValidPassword2026!", "student");
     }
 
     @Test
@@ -108,6 +132,10 @@ class AuthControllerValidationTest {
 
     private void assertAccepted(
             String username, String password) {
+        assertAccepted(username, password, username);
+    }
+
+    private void assertAccepted(String username, String password, String expectedUsername) {
 
         assertEquals("redirect:/login",
                 controller.register(
@@ -118,7 +146,7 @@ class AuthControllerValidationTest {
 
         verify(users).save(saved.capture());
 
-        assertEquals(username,
+        assertEquals(expectedUsername,
                 saved.getValue().getUsername());
 
         assertEquals("USER",

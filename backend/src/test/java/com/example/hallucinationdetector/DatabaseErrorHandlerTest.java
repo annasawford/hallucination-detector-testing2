@@ -6,6 +6,11 @@ import com.example.hallucinationdetector.config.SecurityConfig;
 import com.example.hallucinationdetector.controller.AuthController;
 import com.example.hallucinationdetector.controller.DatabaseAdminController;
 import com.example.hallucinationdetector.controller.HistoryController;
+import com.example.hallucinationdetector.evaluation.FeverEvaluationService;
+import java.io.IOException;
+import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import com.example.hallucinationdetector.model.AppUser;
 import com.example.hallucinationdetector.model.SavedQuery;
 import com.example.hallucinationdetector.repository.AppUserRepository;
@@ -63,6 +68,7 @@ class DatabaseErrorHandlerTest {
     @MockitoBean ClaimResultRepository claims;
     @MockitoBean DatabaseRecordService records;
     @MockitoBean PasswordEncoder passwords;
+    @MockitoBean FeverEvaluationService feverEvaluation;
     private MockMvc mvc;
 
     @BeforeEach
@@ -76,6 +82,23 @@ class DatabaseErrorHandlerTest {
         String html = storageError(get("/dbadmin/database").session(login("DB_ADMIN")), "/dbadmin/database");
         assertTrue(html.contains("Database Admin"));
         assertTrue(html.contains("We couldn&#39;t load") || html.contains("We couldn't load"));
+    }
+
+    @Test
+    void updatedDashboardRendersAnEvaluationReport() throws Exception {
+        when(questions.findAll(any(Pageable.class))).thenReturn(Page.empty());
+        when(feverEvaluation.evaluate()).thenReturn(new FeverEvaluationService.Report(
+                "2026-12-02T00:00:00Z", "test", List.of()));
+        mvc.perform(get("/admin").session(login("ADMIN"))).andExpect(status().isOk())
+                .andExpect(model().attributeExists("dashboardFeverReport"));
+    }
+
+    @Test
+    void updatedDashboardStillLoadsWhenEvaluationFilesAreUnavailable() throws Exception {
+        when(questions.findAll(any(Pageable.class))).thenReturn(Page.empty());
+        when(feverEvaluation.evaluate()).thenThrow(new IOException("Test dataset unavailable"));
+        mvc.perform(get("/admin").session(login("ADMIN"))).andExpect(status().isOk())
+                .andExpect(model().attribute("dashboardFeverError", "FEVER evaluation results are currently unavailable."));
     }
 
     @Test

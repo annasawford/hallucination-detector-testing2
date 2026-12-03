@@ -28,7 +28,7 @@ public class AuthController {
     private static final Logger log =
             LoggerFactory.getLogger(AuthController.class);
 
-    private static final int MAX_USERNAME_LENGTH = 255;
+    private static final String USERNAME_PATTERN = "[A-Za-z0-9_.-]{3,50}";
     private static final int MAX_PASSWORD_BYTES = 72;
 
     private final AppUserRepository repository;
@@ -132,7 +132,7 @@ public class AuthController {
         return "Html/admin_mainview";
     }
 
-        @PostMapping("/register")
+    @PostMapping("/register")
     public String register(@RequestParam String username,
                            @RequestParam String password,
                            @RequestParam String confirmPassword,
@@ -143,15 +143,15 @@ public class AuthController {
         if (username.isBlank()) {
             return registerError(model, "Please enter a username");
         }
-        if (!username.matches("[A-Za-z0-9_.-]{3,50}")) {
+        if (!username.matches(USERNAME_PATTERN)) {
             return registerError(model,
                     "Username must be 3-50 characters: letters, numbers, '_', '.' or '-'.");
         }
         if (password.length() < 8) {
             return registerError(model, "Password must contain at least 8 characters.");
         }
-        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
-            return registerError(model, "Password must be at most 72 characters.");
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            return registerError(model, "Password is too long. Please use a shorter password.");
         }
         if (!password.equals(confirmPassword)) {
             return registerError(model, "Passwords do not match.");
@@ -160,11 +160,17 @@ public class AuthController {
             return registerError(model, "That username is already taken.");
         }
 
+        String passwordHash = passwordEncoder.encode(password);
         try {
-            repository.save(new AppUser(username, passwordEncoder.encode(password), "USER"));
-        } catch (org.springframework.dao.DataAccessException ex) {
-            return registerError(model,
-                    "The account could not be created. Please try again later.");
+            // Public signup always creates a regular user, regardless of submitted role fields.
+            repository.save(new AppUser(username, passwordHash, "USER"));
+        } catch (DataIntegrityViolationException ex) {
+            // Handle a username taken after the availability check; let other failures use the shared handler.
+            if (!(ex.getMostSpecificCause() instanceof SQLException sql)
+                    || !"23505".equals(sql.getSQLState())) {
+                throw ex;
+            }
+            return registerError(model, "That username is already taken.");
         }
 
         return "redirect:/login";
