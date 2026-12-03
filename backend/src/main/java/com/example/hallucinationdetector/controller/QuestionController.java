@@ -21,6 +21,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+/** The main page flow: takes a question, checks the claims, works out the scores and saves the result. */
 
 @Controller
 public class QuestionController {

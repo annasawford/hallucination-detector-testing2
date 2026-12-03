@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
+/** Decides who can open which pages (users, admins, database admins) and sets up login and logout. */
 @Configuration
 public class SecurityConfig {
 

@@ -17,12 +17,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.hallucinationdetector.model.AppUser;
-import com.example.hallucinationdetector.repository.AppUserRepository;
-import com.example.hallucinationdetector.repository.SavedQueryRepository;
-import com.example.hallucinationdetector.repository.ClaimResultRepository;
-import com.example.hallucinationdetector.evaluation.FeverEvaluationService;
-
-@Controller
+import org.springframework.web.bind.annotation.GetMapping;
+/** Handles the login page, the register page and the Admin and Database Admin home pages. */
+@Controller 
 public class AuthController {
 
     private static final Logger log =
@@ -132,90 +129,46 @@ public class AuthController {
         return "Html/admin_mainview";
     }
 
-    @PostMapping("/register")
-    public String register(
-            @RequestParam String username,
-            @RequestParam String password,
-            @RequestParam String confirmPassword,
-            Model model) {
+        @PostMapping("/register")
+    public String register(@RequestParam String username,
+                           @RequestParam String password,
+                           @RequestParam String confirmPassword,
+                           Model model) {
+
+        username = username.trim();
 
         if (username.isBlank()) {
-
-            model.addAttribute("error",
-                    "Please enter a username");
-
-            return "Html/register";
+            return registerError(model, "Please enter a username");
         }
-
-        // Match the database column limit before saving an account.
-        if (username.length() > MAX_USERNAME_LENGTH) {
-
-            model.addAttribute("error",
-                    "Usernames cannot exceed 255 characters.");
-
-            return "Html/register";
+        if (!username.matches("[A-Za-z0-9_.-]{3,50}")) {
+            return registerError(model,
+                    "Username must be 3-50 characters: letters, numbers, '_', '.' or '-'.");
         }
-
         if (password.length() < 8) {
-
-            model.addAttribute("error",
-                    "Password must contain at least 8 characters.");
-
-            return "Html/register";
+            return registerError(model, "Password must contain at least 8 characters.");
         }
-
-        // BCrypt limits UTF-8 bytes.
-        if (password.getBytes(StandardCharsets.UTF_8).length
-                > MAX_PASSWORD_BYTES) {
-
-            model.addAttribute("error",
-                    "Password is too long. Please use a shorter password.");
-
-            return "Html/register";
+        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            return registerError(model, "Password must be at most 72 characters.");
         }
-
         if (!password.equals(confirmPassword)) {
-
-            model.addAttribute("error",
-                    "Passwords do not match.");
-
-            return "Html/register";
+            return registerError(model, "Passwords do not match.");
         }
-
         if (repository.findByUsername(username).isPresent()) {
-
-            model.addAttribute("error",
-                    "That username is already taken.");
-
-            return "Html/register";
+            return registerError(model, "That username is already taken.");
         }
-
-        String passwordHash = passwordEncoder.encode(password);
-
-        // Public registration cannot grant administrator privileges.
-        AppUser user = new AppUser(
-                username, passwordHash, "USER");
 
         try {
-
-            repository.save(user);
-
-        } catch (DataIntegrityViolationException ex) {
-
-            // Handle duplicate usernames caused by simultaneous registration.
-            // Other constraint failures retain general database error handling.
-            if (!(ex.getMostSpecificCause() instanceof SQLException sql)
-                    || !"23505".equals(sql.getSQLState())) {
-
-                throw ex;
-            }
-
-            model.addAttribute("error",
-                    "That username is already taken.");
-
-            return "Html/register";
+            repository.save(new AppUser(username, passwordEncoder.encode(password), "USER"));
+        } catch (org.springframework.dao.DataAccessException ex) {
+            return registerError(model,
+                    "The account could not be created. Please try again later.");
         }
 
         return "redirect:/login";
+    }
+
+    private String registerError(Model model, String message) {
+        model.addAttribute("error", message);
+        return "Html/register";
     }
 }

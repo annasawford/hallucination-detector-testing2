@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
+/** Saves a checked question: first the question, then its claims, so a claim error never loses the question. */
 @Service
 public class VerificationHistoryService {
     private static final Logger log = LoggerFactory.getLogger(VerificationHistoryService.class);

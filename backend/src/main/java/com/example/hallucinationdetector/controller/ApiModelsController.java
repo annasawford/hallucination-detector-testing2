@@ -11,6 +11,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+/** Admin page for the Gemini status, the temporary API key and the offline-mode switch. */
 
 @Controller
 public class ApiModelsController {

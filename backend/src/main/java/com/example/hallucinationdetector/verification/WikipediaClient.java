@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+/** Gets short pieces of Wikipedia text to use as evidence. Returns an empty list if the internet fails. */
 
 @Service
 public class WikipediaClient {
