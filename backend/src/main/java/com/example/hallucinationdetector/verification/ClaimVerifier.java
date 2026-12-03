@@ -14,6 +14,7 @@ import com.example.hallucinationdetector.factcheck.VerificationResult;
 import com.example.hallucinationdetector.llm.LLMClient;
 import com.example.hallucinationdetector.verification.WikipediaClient.Passage;
 
+/** Checks claims against Wikipedia using Gemini, and falls back to a simple word-match check if Gemini fails. */
 @Service
 public class ClaimVerifier {
     private final WikipediaClient wikipedia;

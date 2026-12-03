@@ -16,7 +16,7 @@ import com.example.hallucinationdetector.verification.ClaimVerifier;
 import com.example.hallucinationdetector.verification.TopicValidator;
 import com.example.hallucinationdetector.verification.VerificationSummary;
 import com.example.hallucinationdetector.verification.VerifiedClaim;
- 
+/** Older single-field verification page (/verify). */
 @Controller
 public class VerificationController {
     private final LLMClient llm;

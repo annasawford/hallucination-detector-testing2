@@ -1,5 +1,5 @@
 package com.example.hallucinationdetector.factcheck;
-
+/** The result of checking one claim: best matching source, match score and label. */
 public class VerificationResult {
     public final String bestSource;
     public final double score;

@@ -10,6 +10,7 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Handles admin edits and deletes, and keeps the saved scores correct afterwards. */
 @Service
 public class DatabaseRecordService {
 

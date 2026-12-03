@@ -1,7 +1,7 @@
 package com.example.hallucinationdetector.model;
 
 import jakarta.persistence.*;
-
+/** JPA entity for the app_user table: one registered account (username, BCrypt password hash, role). */
 @Entity
 @Table(name = "app_user")
 public class AppUser {

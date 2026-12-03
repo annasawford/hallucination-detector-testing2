@@ -1,7 +1,7 @@
 package com.example.hallucinationdetector.verification;
 
 import java.util.List;
-
+/** Works out the hallucination, accuracy and coverage percentages. Claims with no evidence are left out of the first two. */
 public class VerificationSummary {
 
     private final int supported;

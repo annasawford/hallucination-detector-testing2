@@ -3,6 +3,8 @@ package com.example.hallucinationdetector.model;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
+/** Represents one saved question: what the user asked, the AI's answer and its scores. */
+
 @Entity
 @Table(name = "saved_query")
 public class SavedQuery {

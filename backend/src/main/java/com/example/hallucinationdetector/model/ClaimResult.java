@@ -3,7 +3,7 @@ package com.example.hallucinationdetector.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
-
+/** Represents one claim taken from an AI answer, with its verdict, source and explanation. */
 @Entity
 @Table(name = "claim_result")
 public class ClaimResult {

@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/** Reads and saves claim results in the database. */
 public interface ClaimResultRepository
         extends JpaRepository<ClaimResult, Long> {
 

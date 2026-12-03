@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-
+/** Sends questions to Google Gemini. If something goes wrong it returns a message starting with "Error:" instead of crashing. */
 @Service
 public class LLMClient {
 

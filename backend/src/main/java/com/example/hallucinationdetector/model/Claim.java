@@ -1,5 +1,5 @@
 package com.example.hallucinationdetector.model;
-
+/** One claim from an AI answer, with its label and the source used to check it. */
 public class Claim {
 
     private final String text;

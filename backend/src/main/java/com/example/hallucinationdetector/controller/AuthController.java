@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import com.example.hallucinationdetector.model.AppUser;
 import org.springframework.web.bind.annotation.GetMapping;
-
+/** Handles the login page, the register page and the Admin and Database Admin home pages. */
 @Controller 
 public class AuthController {
     private static final int MAX_USERNAME_LENGTH = 255;
