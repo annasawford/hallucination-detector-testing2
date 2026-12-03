@@ -1,4 +1,5 @@
 package com.example.hallucinationdetector.verification;
+/** A claim together with its verdict, source, explanation and confidence. */
 public class VerifiedClaim{
   private final String text, label, source, explanation;
   private final double confidence;
