@@ -17,7 +17,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.hallucinationdetector.model.AppUser;
-import org.springframework.web.bind.annotation.GetMapping;
+import com.example.hallucinationdetector.repository.AppUserRepository;
+import com.example.hallucinationdetector.repository.SavedQueryRepository;
+import com.example.hallucinationdetector.repository.ClaimResultRepository;
+import com.example.hallucinationdetector.evaluation.FeverEvaluationService;
 /** Handles the login page, the register page and the Admin and Database Admin home pages. */
 @Controller 
 public class AuthController {
