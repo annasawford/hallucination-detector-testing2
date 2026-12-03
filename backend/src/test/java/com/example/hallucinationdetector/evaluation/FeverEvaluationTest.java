@@ -65,6 +65,40 @@ class FeverEvaluationTest {
     }
 
     @Test
+    void unixDownloadLineEndingsLoadTheSameDataset() throws IOException {
+        copyPack();
+        rewriteLineEndings("\n");
+        assertEquivalentPack();
+    }
+
+    @Test
+    void windowsCheckoutLineEndingsLoadTheSameDataset() throws IOException {
+        copyPack();
+        rewriteLineEndings("\r\n");
+        assertEquivalentPack();
+    }
+
+    @Test
+    void mixedLineEndingsLoadTheSameDataset() throws IOException {
+        copyPack();
+        rewriteLineEndings("\n");
+        for (String name : List.of("fever_sample_20.jsonl", "fever_sample_20_evidence.jsonl")) {
+            Path path = temp.resolve(name);
+            Files.writeString(path, Files.readString(path).replaceFirst("\n", "\r\n"));
+        }
+        assertEquivalentPack();
+    }
+
+    @Test
+    void otherByteChangesAreStillRejectedAfterLineEndingNormalization() throws IOException {
+        copyPack();
+        rewriteLineEndings("\n");
+        Path path = temp.resolve("fever_sample_20_evidence.jsonl");
+        Files.writeString(path, Files.readString(path) + " ");
+        assertThrows(IOException.class, () -> new FeverDatasetLoader(temp.toString()).load());
+    }
+
+    @Test
     void missingDirectoryFailsWithoutNetworkOrFallback() {
         assertThrows(IOException.class, () -> new FeverDatasetLoader(temp.toString()).load());
     }
@@ -121,6 +155,19 @@ class FeverEvaluationTest {
                 "fever_sample_20_evidence.manifest.json")) Files.copy(original.resolve(name), temp.resolve(name));
     }
 
+    private void rewriteLineEndings(String newline) throws IOException {
+        for (String name : List.of("fever_sample_20.jsonl", "fever_sample_20_evidence.jsonl")) {
+            Path path = temp.resolve(name);
+            Files.writeString(path, Files.readString(path).replace("\r\n", "\n").replace("\n", newline));
+        }
+    }
+
+    private void assertEquivalentPack() throws IOException {
+        Dataset expected = loader.load();
+        Dataset actual = new FeverDatasetLoader(temp.toString()).load();
+        assertEquals(expected, actual);
+    }
+
     private void mutateFirstRow(String field, String value) throws Exception {
         Path evidence = temp.resolve("fever_sample_20_evidence.jsonl");
         List<String> lines = Files.readAllLines(evidence);
@@ -135,7 +182,8 @@ class FeverEvaluationTest {
         Path manifestPath = temp.resolve("fever_sample_20_evidence.manifest.json");
         ObjectNode manifest = (ObjectNode) mapper.readTree(Files.readAllBytes(manifestPath));
         manifest.put("evidence_sha256", HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                .digest(Files.readAllBytes(temp.resolve("fever_sample_20_evidence.jsonl")))));
+                .digest(Files.readString(temp.resolve("fever_sample_20_evidence.jsonl"))
+                        .replace("\r\n", "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8))));
         Files.writeString(manifestPath, mapper.writeValueAsString(manifest));
     }
 }

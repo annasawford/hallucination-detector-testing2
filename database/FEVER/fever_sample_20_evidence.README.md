@@ -100,6 +100,11 @@ This checks structure, original record preservation, source metadata, and file
 checksums. It cannot independently recheck source quotations without retrieving
 the pinned articles again, and it does not judge the claims.
 
+Checksums normalize Windows CRLF line endings to Unix LF before hashing. This
+allows GitHub ZIP downloads and Windows checkouts to validate the same content.
+Every other byte remains checked; the original claims, labels, and references
+are not changed. The manifest identifies this rule as `CRLF-to-LF`.
+
 ## Attribution
 
 - Original claim IDs, labels, and annotations: [FEVER dataset](https://fever.ai/dataset/fever.html).

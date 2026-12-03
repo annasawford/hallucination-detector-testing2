@@ -6,15 +6,33 @@ function Require($Condition, [string]$Message) {
     if (-not $Condition) { throw $Message }
 }
 
+# Match Java's checksum rule exactly: ignore CRLF versus LF, preserving every other byte.
+function Get-EvidenceChecksum([string]$Path) {
+    $bytes = [System.IO.File]::ReadAllBytes($Path)
+    $normalized = New-Object System.IO.MemoryStream
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        for ($i = 0; $i -lt $bytes.Length; $i++) {
+            if ($bytes[$i] -eq 13 -and ($i + 1) -lt $bytes.Length -and $bytes[$i + 1] -eq 10) { continue }
+            $normalized.WriteByte($bytes[$i])
+        }
+        return ([System.BitConverter]::ToString($sha.ComputeHash($normalized.ToArray()))).Replace('-', '').ToLowerInvariant()
+    } finally {
+        $sha.Dispose()
+        $normalized.Dispose()
+    }
+}
+
 $originalPath = Join-Path $DataDirectory 'fever_sample_20.jsonl'
 $evidencePath = Join-Path $DataDirectory 'fever_sample_20_evidence.jsonl'
 $manifestPath = Join-Path $DataDirectory 'fever_sample_20_evidence.manifest.json'
-$manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-Require ((Get-FileHash -LiteralPath $originalPath -Algorithm SHA256).Hash -eq $manifest.source_sha256) 'Original sample checksum mismatch.'
-Require ((Get-FileHash -LiteralPath $evidencePath -Algorithm SHA256).Hash -eq $manifest.evidence_sha256) 'Evidence dataset checksum mismatch.'
+$manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+Require ($manifest.checksum_normalization -eq 'CRLF-to-LF') 'Unknown evaluation checksum format.'
+Require ((Get-EvidenceChecksum $originalPath) -eq $manifest.source_sha256) 'Original sample checksum mismatch.'
+Require ((Get-EvidenceChecksum $evidencePath) -eq $manifest.evidence_sha256) 'Evidence dataset checksum mismatch.'
 
-$original = @(Get-Content -LiteralPath $originalPath | Where-Object { $_.Trim() } | ForEach-Object { $_ | ConvertFrom-Json })
-$records = @(Get-Content -LiteralPath $evidencePath | Where-Object { $_.Trim() } | ForEach-Object { $_ | ConvertFrom-Json })
+$original = @(Get-Content -LiteralPath $originalPath -Encoding UTF8 | Where-Object { $_.Trim() } | ForEach-Object { $_ | ConvertFrom-Json })
+$records = @(Get-Content -LiteralPath $evidencePath -Encoding UTF8 | Where-Object { $_.Trim() } | ForEach-Object { $_ | ConvertFrom-Json })
 Require ($original.Count -eq 20 -and $records.Count -eq $original.Count) 'Expected the original 20 records, with none omitted.'
 Require (@($records.id | Sort-Object -Unique).Count -eq $records.Count) 'Duplicate evidence record IDs.'
 $originalById = @{}

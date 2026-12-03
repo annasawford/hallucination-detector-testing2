@@ -40,6 +40,8 @@ public class FeverDatasetLoader {
         try {
             JsonNode manifest = mapper.readTree(readSmallFile("fever_sample_20_evidence.manifest.json"));
             require(manifest.path("schema_version").asInt() == 1, "Unknown manifest format.");
+            require("CRLF-to-LF".equals(manifest.path("checksum_normalization").asText()),
+                    "Unknown evaluation checksum format.");
             byte[] original = readSmallFile("fever_sample_20.jsonl");
             byte[] enriched = readSmallFile("fever_sample_20_evidence.jsonl");
             String evidenceHash = sha256(enriched);
@@ -123,9 +125,15 @@ public class FeverDatasetLoader {
         return value.asText();
     }
 
+    /** Ignore Windows versus Unix line endings while checking every other byte unchanged. */
     private static String sha256(byte[] data) {
         try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            for (int i = 0; i < data.length; i++) {
+                if (data[i] == '\r' && i + 1 < data.length && data[i + 1] == '\n') continue;
+                digest.update(data[i]);
+            }
+            return HexFormat.of().formatHex(digest.digest());
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 is required by Java.", e);
         }

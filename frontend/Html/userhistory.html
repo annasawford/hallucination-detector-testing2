@@ -38,6 +38,10 @@
         <div class="history-content-card">
 
             <h2>Previous Questions</h2>
+            <div th:if="${historyLoadError != null}" role="alert">
+                <p th:text="${historyLoadError}"></p>
+                <a th:href="@{/history}">Try again</a>
+            </div>
             <p th:if="${message}"
                 th:text="${message}"
                 role="status"
@@ -52,7 +56,7 @@
                 <section id="userhistory-list"
                     aria-label="Saved question history">
 
-                    <p th:if="${#lists.isEmpty(history)}">
+                    <p th:if="${historyLoadError == null and #lists.isEmpty(history)}">
                          No saved questions for this account yet. Submit a question and receive an AI answer to start your history.
                     </p>
 

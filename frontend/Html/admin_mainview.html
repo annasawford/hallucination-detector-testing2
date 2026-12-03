@@ -1,198 +1,724 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin Dashboard</title>
-<link rel="icon" type="image/svg+xml" href="../Images/brain.svg" th:href="@{/Images/brain.svg}">
-<style>
-:root{--navy:#0b2a5b;--blue:#1d6fe8;--ink:#12284a;--mute:#5b6f8f;--line:#d6e4f7;--ok:#16a34a;--okbg:#e3f6e9;--bad:#dc2626;--badbg:#fde8e8;--warn:#b45309;--warnbg:#fef3c7}
-*{box-sizing:border-box;margin:0}
-a{color:inherit;text-decoration:none}
-main{flex:1;padding:28px 34px;min-width:0}
-h1{font-size:28px;color:var(--navy)}
-.sub{color:var(--mute);margin:4px 0 22px}
-.badge{display:none;background:var(--warnbg);color:var(--warn);font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;vertical-align:middle;margin-left:10px}
-h2{font-size:17px;margin:26px 0 12px;color:var(--navy)}
-.card{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 6px 18px rgba(30,90,180,.08)}
-.stats {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-}
-.stat{display:flex;align-items:center;gap:14px}
-.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:#e3efff}
-.stat.ok .ico{background:var(--okbg)}.stat.bad .ico{background:var(--badbg)}
-.stat small{display:block;color:var(--mute);font-size:13px}
-.stat strong{font-size:26px}
-.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:s}
-.step{position:relative;padding:14px 12px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;font-size:13px;color:var(--mute)}
-.step b{display:block;color:var(--ink);font-size:14px;margin-bottom:3px}
-.step:before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:700;margin-bottom:8px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-bottom:1px solid var(--line)}
-td{padding:12px 10px;border-bottom:1px solid #e8f0fb;vertical-align:middle}
-tr:last-child td{border-bottom:0}
-.wrap{overflow-x:auto}
-.svc{display:flex;gap:10px;align-items:center;font-weight:600;white-space:nowrap}
-.does{color:var(--mute);max-width:380px;line-height:1.4}
-.bar{height:8px;background:#e3efff;border-radius:9px;overflow:hidden;margin-top:6px;min-width:130px}
-.bar i{display:block;height:100%;background:var(--blue);border-radius:9px}
-.chip{display:inline-block;padding:3px 11px;border-radius:99px;font-size:12.5px;font-weight:600}
-.chip.ok{background:var(--okbg);color:var(--ok)}.chip.bad{background:var(--badbg);color:var(--bad)}.chip.off{background:#eef2f7;color:var(--mute)}
-.two{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:14px}
-.donut{width:150px;height:150px;border-radius:50%;margin:6px auto 14px;display:grid;place-items:center}
-.donut div{width:98px;height:98px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mute);line-height:1.2}
-.donut b{display:block;font-size:20px;color:var(--ink)}
-.legend{display:flex;justify-content:center;gap:16px;font-size:13px;color:var(--mute)}
-.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
-.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.qa a{display:block;text-align:center;font-weight:600;transition:transform .15s}
-.qa a:hover{transform:translateY(-3px)}
-.qa .ico{margin:0 auto 10px;width:52px;height:52px;font-size:25px}
-.qa small{display:block;color:var(--mute);font-weight:400;margin-top:3px;font-size:12.5px}
-.note{margin-top:26px;color:var(--mute);font-size:12.5px;text-align:center}
-@media(max-width:1000px){.stats,.qa{grid-template-columns:repeat(2,1fr)}.flow{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
-</style>
-<link rel="stylesheet" th:href="@{/Css/admin-sidebar.css}" href="../Css/admin-sidebar.css">
-</head>
-<body class="admin-workspace">
 
+<title>Admin Dashboard</title>
+
+<link rel="icon" type="image/svg+xml"
+      href="../Images/brain.svg"
+      th:href="@{/Images/brain.svg}">
+
+<style>
+
+:root {
+    --navy:#0b2a5b;
+    --blue:#1d6fe8;
+    --ink:#12284a;
+    --mute:#5b6f8f;
+    --line:#d6e4f7;
+    --ok:#16a34a;
+    --okbg:#e3f6e9;
+    --bad:#dc2626;
+    --badbg:#fde8e8;
+    --warn:#b45309;
+    --warnbg:#fef3c7;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+}
+
+a {
+    color:inherit;
+    text-decoration:none;
+}
+
+main {
+    flex:1;
+    padding:28px 34px;
+    min-width:0;
+}
+
+h1 {
+    font-size:28px;
+    color:var(--navy);
+}
+
+.sub {
+    color:var(--mute);
+    margin:4px 0 22px;
+}
+
+h2 {
+    font-size:17px;
+    margin:26px 0 12px;
+    color:var(--navy);
+}
+
+.card {
+    background:rgba(255,255,255,.92);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px;
+    box-shadow:0 6px 18px rgba(30,90,180,.08);
+}
+
+/* System statistics */
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:14px;
+}
+
+.stat {
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.ico {
+    width:44px;
+    height:44px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    font-size:21px;
+    background:#e3efff;
+}
+
+.stat small {
+    display:block;
+    color:var(--mute);
+    font-size:13px;
+}
+
+.stat strong {
+    font-size:26px;
+}
+
+/* Verification workflow */
+
+.flow {
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:10px;
+    counter-reset:s;
+}
+
+.step {
+    position:relative;
+    padding:14px 12px 12px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    font-size:13px;
+    color:var(--mute);
+}
+
+.step b {
+    display:block;
+    color:var(--ink);
+    font-size:14px;
+    margin-bottom:3px;
+}
+
+.step:before {
+    counter-increment:s;
+    content:counter(s);
+    display:inline-grid;
+    place-items:center;
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    background:var(--blue);
+    color:#fff;
+    font-size:12px;
+    font-weight:700;
+    margin-bottom:8px;
+}
+
+/* System services */
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:14px;
+}
+
+th {
+    text-align:left;
+    color:var(--mute);
+    font-weight:600;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    padding:8px 10px;
+    border-bottom:1px solid var(--line);
+}
+
+td {
+    padding:12px 10px;
+    border-bottom:1px solid #e8f0fb;
+    vertical-align:middle;
+}
+
+tr:last-child td {
+    border-bottom:0;
+}
+
+.wrap {
+    overflow-x:auto;
+}
+
+/* Hallucination and FEVER overview */
+
+.overview-grid {
+    display:grid;
+    grid-template-columns:minmax(260px,1fr) minmax(0,2fr);
+    gap:14px;
+    align-items:stretch;
+}
+
+.overview-section {
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+}
+
+.overview-section > .card {
+    flex:1;
+}
+
+.hallucination-card {
+    text-align:center;
+}
+
+/* Hallucination chart */
+
+.donut {
+    width:150px;
+    height:150px;
+    border-radius:50%;
+    margin:6px auto 14px;
+    display:grid;
+    place-items:center;
+}
+
+.donut div {
+    width:98px;
+    height:98px;
+    border-radius:50%;
+    background:#fff;
+    display:grid;
+    place-items:center;
+    text-align:center;
+    font-size:12px;
+    color:var(--mute);
+    line-height:1.2;
+}
+
+.donut b {
+    display:block;
+    font-size:20px;
+    color:var(--ink);
+}
+
+.legend {
+    display:flex;
+    justify-content:center;
+    gap:16px;
+    font-size:13px;
+    color:var(--mute);
+}
+
+.legend span:before {
+    content:"";
+    display:inline-block;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    margin-right:6px;
+    background:var(--c);
+}
+
+.chart-note {
+    font-size:13px;
+    color:var(--mute);
+    margin-top:12px;
+}
+
+/* FEVER evaluation results */
+
+.fever-description {
+    color:var(--mute);
+    font-size:13px;
+    line-height:1.5;
+    margin-bottom:16px;
+}
+
+.fever-stats {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+}
+
+.fever-stat {
+    background:#f7fbff;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px;
+}
+
+.fever-stat strong {
+    display:block;
+    color:var(--navy);
+    font-size:25px;
+    margin-bottom:6px;
+}
+
+.fever-stat span {
+    display:block;
+    color:var(--mute);
+    font-size:13px;
+}
+
+.fever-note {
+    color:var(--mute);
+    font-size:12px;
+    line-height:1.5;
+    margin-top:14px;
+}
+
+.fever-error {
+    background:var(--warnbg);
+    color:var(--warn);
+    border-radius:10px;
+    padding:14px;
+    font-size:14px;
+    line-height:1.5;
+}
+
+.details-link {
+    display:inline-block;
+    background:var(--blue);
+    color:#fff;
+    font-size:13px;
+    font-weight:600;
+    border-radius:8px;
+    padding:10px 16px;
+    margin-top:16px;
+}
+
+.details-link:hover {
+    background:#1457c9;
+}
+
+/* Responsive layout */
+
+@media(max-width:1000px) {
+
+    .stats {
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .flow {
+        grid-template-columns:1fr 1fr;
+    }
+
+    .overview-grid {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:600px) {
+
+    main {
+        padding:20px;
+    }
+
+    .stats,
+    .flow,
+    .fever-stats {
+        grid-template-columns:1fr;
+    }
+}
+
+</style>
+
+<link rel="stylesheet"
+      th:href="@{/Css/admin-sidebar.css}"
+      href="../Css/admin-sidebar.css">
+
+</head>
+
+<body class="admin-workspace">
 
 <aside th:replace="~{Html/fragments/admin-sidebar :: sidebar('dashboard')}"></aside>
 
-
 <main>
-  <h1>Admin Dashboard</h1>
-  <p class="sub">An overview of who is using the system, how many answers were checked, and the services behind each check.</p>
 
-  
-  <div class="stats">
+    <h1>Admin Dashboard</h1>
 
-    <div class="card stat">
-        <div class="ico">👥</div>
-        <div>
-            <small>Registered Users</small>
-            <strong th:text="${totalUsers}">0</strong>
-        </div>
-    </div>
-
-    <div class="card stat">
-        <div class="ico">💬</div>
-        <div>
-            <small>Total Questions</small>
-            <strong th:text="${totalQueries}">0</strong>
-        </div>
-    </div>
-
-  </div>
-
-  <h2>How a question is checked</h2>
-  <div class="flow">
-    <div class="step"><b>User asks</b>A question is submitted from the Ask page.</div>
-    <div class="step"><b>AI answers</b>Gemini writes an answer to the question.</div>
-    <div class="step"><b>Split into claims</b>The answer is broken into single statements.</div>
-    <div class="step"><b>Find evidence</b>Wikipedia passages are retrieved for each claim.</div>
-    <div class="step"><b>Judge &amp; score</b>Each claim is labeled and given a confidence.</div>
-  </div>
-
-  
-<h2>System Services</h2>
-
-<div class="card wrap">
-
-    <table>
-        <thead>
-            <tr>
-                <th>Service</th>
-                <th>Purpose</th>
-                <th>Configuration</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            <tr>
-                <td>Google Gemini</td>
-                <td>Generates AI answers</td>
-                <td>
-                    <a th:href="@{/admin/api-models}"
-                       href="/admin/api-models">
-                        View Configuration
-                    </a>
-                </td>
-            </tr>
-
-            <tr>
-                <td>Wikipedia</td>
-                <td>Provides evidence for claim verification</td>
-                <td>
-                    <a th:href="@{/admin/datasets}"
-                       href="/admin/datasets">
-                        View Dataset Information
-                    </a>
-                </td>
-            </tr>
-
-            <tr>
-                <td>FEVER</td>
-                <td>Evaluation dataset</td>
-                <td>
-                    <a th:href="@{/admin/datasets}"
-                       href="/admin/datasets">
-                        View Dataset Information
-                    </a>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-
-</div>
-
-
-
-<h2>Hallucination Overview</h2>
-
-
-<div class="card" style="max-width:350px; text-align:center;">
-
-    <div class="donut"
-         th:style="${hasVerificationData}
-           ? 'background:conic-gradient(#dc2626 0% ' 
-             + ${hallucinationRate} 
-             + '%, #16a34a ' 
-             + ${hallucinationRate} 
-             + '% 100%)'
-           : 'background:#d6e4f7'">
-
-        <div>
-            <span>
-                <b th:text="${hasVerificationData}
-                    ? ${#numbers.formatDecimal(hallucinationRate, 1, 1)} + '%'
-                    : '—'">—</b>
-                Hallucination Rate
-            </span>
-        </div>
-
-    </div>
-
-    <div class="legend">
-        <span style="--c:var(--ok)">Supported</span>
-        <span style="--c:var(--bad)">Contradicted</span>
-    </div>
-
-    <p style="font-size:13px;color:#5b6f8f;margin-top:12px;"
-       th:if="${!hasVerificationData}">
-        No saved verification results yet.
+    <p class="sub">
+        An overview of who is using the system, how many
+        answers were checked, and the services behind
+        each check.
     </p>
 
-    <p style="font-size:13px;color:#5b6f8f;margin-top:12px;"
-       th:if="${hasVerificationData}">
-        Based on
-        <strong th:text="${supportedClaims + contradictedClaims}">0</strong>
-        classified claims.
-    </p>
+    <!-- Database statistics -->
 
-</div>
+    <div class="stats">
+
+        <div class="card stat">
+
+            <div class="ico">👥</div>
+
+            <div>
+
+                <small>Registered Users</small>
+
+                <strong th:text="${totalUsers}">0</strong>
+
+            </div>
+
+        </div>
+
+        <div class="card stat">
+
+            <div class="ico">💬</div>
+
+            <div>
+
+                <small>Total Questions</small>
+
+                <strong th:text="${totalQueries}">0</strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Verification workflow -->
+
+    <h2>How a question is checked</h2>
+
+    <div class="flow">
+
+        <div class="step">
+
+            <b>User asks</b>
+
+            A question is submitted from the Ask page.
+
+        </div>
+
+        <div class="step">
+
+            <b>Obtain answer</b>
+
+            Gemini generates an answer or the user
+            submits an existing AI answer.
+
+        </div>
+
+        <div class="step">
+
+            <b>Split into claims</b>
+
+            The answer is broken into individual
+            factual statements.
+
+        </div>
+
+        <div class="step">
+
+            <b>Find evidence</b>
+
+            Wikipedia passages are retrieved
+            for each claim in live operation.
+
+        </div>
+
+        <div class="step">
+
+            <b>Judge &amp; score</b>
+
+            Gemini or FactChecker verifies claims
+            and the system calculates scores.
+
+        </div>
+
+    </div>
+
+    <!-- System services -->
+
+    <h2>System Services</h2>
+
+    <div class="card wrap">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Service</th>
+                    <th>Purpose</th>
+                    <th>Configuration</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+
+                    <td>Google Gemini</td>
+
+                    <td>
+                        Generates and verifies AI answers
+                    </td>
+
+                    <td>
+
+                        <a th:href="@{/admin/api-models}"
+                           href="/admin/api-models">
+
+                            View Configuration
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <td>FEVER</td>
+
+                    <td>
+                        Evaluates the local FactChecker algorithm
+                    </td>
+
+                    <td>
+
+                        <a th:href="@{/admin/datasets}"
+                           href="/admin/datasets">
+
+                            View Evaluation Details
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Hallucination and FEVER results side by side -->
+
+    <div class="overview-grid">
+
+        <!-- Hallucination overview -->
+
+        <section class="overview-section">
+
+            <h2>Hallucination Overview</h2>
+
+            <div class="card hallucination-card">
+
+                <div class="donut"
+                     th:style="${hasVerificationData}
+                         ? |background:conic-gradient(
+                             #dc2626 0% ${hallucinationRate}%,
+                             #16a34a ${hallucinationRate}% 100%)|
+                         : 'background:#d6e4f7'">
+
+                    <div>
+
+                        <span>
+
+                            <b th:text="${hasVerificationData
+                                ? #numbers.formatDecimal(
+                                    hallucinationRate,1,1) + '%'
+                                : '—'}">
+
+                                —
+
+                            </b>
+
+                            Hallucination Rate
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="legend">
+
+                    <span style="--c:var(--ok)">
+                        Supported
+                    </span>
+
+                    <span style="--c:var(--bad)">
+                        Contradicted
+                    </span>
+
+                </div>
+
+                <p class="chart-note"
+                   th:if="${!hasVerificationData}">
+
+                    No saved verification results yet.
+
+                </p>
+
+                <p class="chart-note"
+                   th:if="${hasVerificationData}">
+
+                    Based on
+
+                    <strong th:text="${supportedClaims
+                        + contradictedClaims}">
+
+                        0
+
+                    </strong>
+
+                    classified claims.
+
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- FEVER evaluation overview -->
+
+        <section class="overview-section">
+
+            <h2>FEVER Evaluation Results</h2>
+
+            <div class="card">
+
+                <p class="fever-description">
+
+                    Java keyword checker · Saved evidence only
+
+                </p>
+
+                <!-- Evaluation results -->
+
+                <div th:if="${dashboardFeverReport != null}"
+                     th:with="report=${dashboardFeverReport}">
+
+                    <div class="fever-stats">
+
+                        <div class="fever-stat">
+
+                            <strong th:text="${report.correct()
+                                + ' / ' + report.evaluated()}">
+
+                                0 / 0
+
+                            </strong>
+
+                            <span>Correct Predictions</span>
+
+                        </div>
+
+                        <div class="fever-stat">
+
+                            <strong th:text="${report.evaluated() > 0
+                                ? #numbers.formatDecimal(
+                                    report.accuracy(),1,1) + '%'
+                                : 'N/A'}">
+
+                                0.0%
+
+                            </strong>
+
+                            <span>Accuracy on Scored Cases</span>
+
+                        </div>
+
+                        <div class="fever-stat">
+
+                            <strong th:text="${report.unresolved()}">
+
+                                0
+
+                            </strong>
+
+                            <span>Unresolved Predictions</span>
+
+                        </div>
+
+                        <div class="fever-stat">
+
+                            <strong th:text="${report.excluded()}">
+
+                                0
+
+                            </strong>
+
+                            <span>Excluded for Review</span>
+
+                        </div>
+
+                    </div>
+
+                    <p class="fever-note">
+
+                        Unresolved predictions count as
+                        incorrect for the scored cases.
+                        These results represent a small
+                        reviewed FEVER sample, not the
+                        entire FEVER dataset.
+
+                    </p>
+
+                </div>
+
+                <!-- Handle unavailable evaluation results -->
+
+                <p class="fever-error"
+                   th:if="${dashboardFeverError != null}"
+                   th:text="${dashboardFeverError}"
+                   role="alert">
+
+                    FEVER evaluation results are unavailable.
+
+                </p>
+
+                <a class="details-link"
+                   th:href="@{/admin/datasets}"
+                   href="/admin/datasets">
+
+                    View Full Evaluation
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
 </main>
+
 </body>
+
 </html>

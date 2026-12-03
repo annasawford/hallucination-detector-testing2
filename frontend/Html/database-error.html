@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Error</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/Images/brain.svg}">
+    <link rel="stylesheet" th:href="@{/Css/admin-sidebar.css}">
+    <link rel="stylesheet" th:href="@{/Css/admin-settings.css}">
+</head>
+<body class="admin-workspace">
+    <aside th:replace="~{Html/fragments/admin-sidebar :: sidebar('')}"></aside>
+    <main class="content">
+        <section class="dataset-card" role="alert">
+            <h1>Unable to complete this request</h1>
+            <p th:text="${databaseErrorMessage}">The database request could not be completed.</p>
+            <a th:href="${retryPath}" th:text="${retryLabel}">Return to page</a>
+        </section>
+    </main>
+</body>
+</html>
