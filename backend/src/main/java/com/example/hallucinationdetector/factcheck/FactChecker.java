@@ -13,7 +13,7 @@ import java.util.Set;
  *   3. The source with the highest score is the best source
  *   4. If the best source has too little overlap: unsupported (no evidence)
  *      If claim and evidence have different negation: unsupported (ambiguous wording)
- *      If the claim and the best source have different numbers: contradicted
+ *      If both texts contain numbers but share none of them: contradicted
  *      If the overlap is high enough: supported
  *      Otherwise: unsupported
  */
@@ -33,6 +33,7 @@ public class FactChecker {
     private static final Set<String> NEGATION = Set.of(
             "not", "no", "never", "without", "cannot", "neither", "nor");
 
+    /** Picks the best word-overlap match and applies the relevance, negation and number checks. */
     public VerificationResult verifyClaim(String claim, List<String> sources) {
         Set<String> claimWords = tokenize(claim);
         String bestSource = NO_SOURCE;
@@ -49,6 +50,7 @@ public class FactChecker {
             }
         }
 
+        // Compare numbers only after the source meets the minimum relevance threshold.
         if (bestScore < RELEVANCE_THRESHOLD) {
             return new VerificationResult(NO_SOURCE, bestScore, UNSUPPORTED);
         }
@@ -65,13 +67,14 @@ public class FactChecker {
         return new VerificationResult(bestSource, bestScore, label);
     }
 
+    // Keeps the negation words used to detect ambiguous differences in wording.
     private Set<String> negations(Set<String> words) {
         Set<String> result = new HashSet<>(words);
         result.retainAll(NEGATION);
         return result;
     }
 
-    /** Share (0.0 to 1.0) of the claim's words that also appear in the source. */
+    /** Share (0.0 to 1.0) of the claim's words found in the source; this is not a probability. */
     public double coverage(Set<String> claimWords, Set<String> sourceWords) {
         if (claimWords.isEmpty()) {
             return 0.0;
@@ -117,6 +120,7 @@ public class FactChecker {
         }
         return words;
     }
+    // Extracts whole-number tokens for the checker's limited numerical comparison.
     private List<String> numbersIn(Set<String> words) {
         List<String> numbers = new ArrayList<>();
         for (String word : words) {

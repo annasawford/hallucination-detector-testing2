@@ -26,6 +26,7 @@ public class DatasetsController {
         this.evaluation = evaluation;
     }
 
+    /** Shows dataset availability and the session's latest report if its dataset is still current. */
     @GetMapping("/admin/datasets")
     public String showDatasets(Model model, HttpSession session) {
         try {

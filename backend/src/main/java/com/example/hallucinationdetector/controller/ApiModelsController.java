@@ -30,6 +30,7 @@ public class ApiModelsController {
         this.testModeService = testModeService;
     }
 
+    /** Shows configuration and mode status without making a Gemini request. */
     @GetMapping("/admin/api-models")
     public String showApiModels(Model model) {
 
@@ -55,6 +56,7 @@ public class ApiModelsController {
         return "Html/api_models";
     }
 
+    /** Stores a nonblank key as a temporary override for the current application run. */
     @PostMapping("/admin/api-models/key")
     public String saveApiKey(
             @RequestParam("apiKey") String apiKey,
@@ -77,6 +79,7 @@ public class ApiModelsController {
         return "redirect:/admin/api-models";
     }
 
+    /** Clears the temporary key so the configured key can be used again. */
     @PostMapping("/admin/api-models/key/clear")
     public String clearApiKey(RedirectAttributes flash) {
 

@@ -104,12 +104,14 @@ public class FeverDatasetLoader {
         }
     }
 
+    // Reads a local pack file only after checking the size limit.
     private byte[] readSmallFile(String filename) throws IOException {
         Path path = directory.resolve(filename);
         require(Files.size(path) <= 2_000_000, "Evaluation file exceeds the size limit.");
         return Files.readAllBytes(path);
     }
 
+    // Reads one JSON record per nonblank line and rejects packs that exceed the row limit.
     private List<JsonNode> parseLines(byte[] content) throws IOException {
         List<JsonNode> rows = new ArrayList<>();
         for (String line : new String(content, java.nio.charset.StandardCharsets.UTF_8).split("\\R")) {
@@ -119,6 +121,7 @@ public class FeverDatasetLoader {
         return rows;
     }
 
+    // Makes missing or blank required fields a validation failure instead of accepting partial data.
     private String requiredText(JsonNode row, String field) throws IOException {
         JsonNode value = row.path(field);
         require(value.isString() && !value.asText().isBlank(), "Missing text field: " + field);

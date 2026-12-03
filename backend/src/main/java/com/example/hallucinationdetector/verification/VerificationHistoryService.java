@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-/** Saves a checked question: first the question, then its claims, so a claim error never loses the question. */
+/** Stores the question and summary before attempting to save its individual claim details. */
 @Service
 public class VerificationHistoryService {
     private static final Logger log = LoggerFactory.getLogger(VerificationHistoryService.class);
@@ -22,7 +22,7 @@ public class VerificationHistoryService {
         this.claimPersistence = claimPersistence;
     }
 
-    /** Commit the question and its summary first so a claim-detail error cannot erase it. */
+    /** Builds the owned question record and copies its calculated summary before saving it. */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public SavedQuery saveQuestion(String question, String answer, AppUser owner,
             List<VerifiedClaim> claims) {

@@ -8,6 +8,8 @@ import java.util.Optional;
 /** Reads and saves saved questions in the database. */
 public interface SavedQueryRepository
         extends JpaRepository<SavedQuery, Long> {
+    /** Retrieves one account's history, newest first. */
     List<SavedQuery> findByOwner_IdOrderByCreatedAtDesc(Long ownerId);
+    /** Requires the record ID and owner ID to match before a user can delete their question. */
     Optional<SavedQuery> findByIdAndOwner_Id(Long id, Long ownerId);
 }

@@ -21,6 +21,7 @@ import java.util.List;
 import com.example.hallucinationdetector.model.SavedQuery;
 import com.example.hallucinationdetector.model.ClaimResult;
 
+/** Displays and deletes the signed-in user's own saved questions and verification results. */
 @Controller
 public class HistoryController {
     private static final Logger log = LoggerFactory.getLogger(HistoryController.class);
@@ -37,6 +38,7 @@ public class HistoryController {
         this.claimResultRepository = claimResultRepository;
     }
 
+    /** Loads owned history and shows a retry message if a required database read fails. */
     @GetMapping("/history")
     public String viewHistory(Model model, Authentication authentication) {
         try {
@@ -85,6 +87,7 @@ public class HistoryController {
 
     }
 
+    /** Deletes only an owned question, removing its claims first in the same transaction. */
     @Transactional 
     @PostMapping("/history/delete/{id}")
     public String deleteQuestion(
@@ -113,6 +116,7 @@ public class HistoryController {
         return "redirect:/history";
     }
 
+    // Resolves the signed-in account so ownership checks use its database ID.
     private AppUser currentUser(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             throw new org.springframework.security.access.AccessDeniedException("Login required");

@@ -45,6 +45,7 @@ public class DatabaseAdminController {
         this.databaseRecords = databaseRecords;
     }
 
+    /** Lists the selected supported table; an unknown table name falls back to saved queries. */
     @GetMapping("/dbadmin/database")
     public String viewDatabase(
             @RequestParam(defaultValue = "saved_query") String table,
@@ -78,24 +79,28 @@ public class DatabaseAdminController {
         return "Html/dbadmin_databaseview";
     }
 
+    /** Returns saved questions newest first for the database pages. */
     public List<SavedQuery> getAllDatabaseRecords() {
 
         return savedQueryRepository.findAll(
                 Sort.by(Sort.Direction.DESC, "createdAt"));
     }
 
+    /** Returns accounts in ID order for the administrator's record selector. */
     public List<AppUser> getAllUserRecords() {
 
         return appUserRepository.findAll(
                 Sort.by(Sort.Direction.ASC, "id"));
     }
 
+    /** Returns the newest claim records first. */
     public List<ClaimResult> getAllClaimRecords() {
 
         return claimResultRepository.findAll(
                 Sort.by(Sort.Direction.DESC, "id"));
     }
 
+    /** Loads the records used by the edit and delete forms for all three tables. */
     @GetMapping("/dbadmin/update")
     public String updateDatabase(
             @RequestParam(defaultValue = "saved_query") String table,
@@ -109,6 +114,7 @@ public class DatabaseAdminController {
         return "Html/dbadmin_updateview";
     }
 
+    /** Delegates question edits to the service that clears stale verification results. */
     @PostMapping("/dbadmin/update/saved_query/{id}")
     public String updateSavedQuery(
             @PathVariable Long id,
@@ -139,6 +145,7 @@ public class DatabaseAdminController {
         }
     }
 
+    /** Saves an edited claim and reports validation or database failures back to the form. */
     @PostMapping("/dbadmin/update/claim_result/{id}")
     public String updateClaimResult(
             @PathVariable Long id,
@@ -172,6 +179,7 @@ public class DatabaseAdminController {
         return "redirect:/dbadmin/update?table=claim_result";
     }
 
+    /** Removes a claim through the service so the parent question's scores are also updated. */
     @PostMapping("/dbadmin/delete/claim_result/{id}")
     public String deleteClaimResult(
             @PathVariable Long id,
@@ -200,6 +208,7 @@ public class DatabaseAdminController {
         return "redirect:/dbadmin/update?table=claim_result";
     }
 
+    /** Deletes child claims before their question; the transaction rolls back if either step fails. */
     @Transactional
     @PostMapping("/dbadmin/delete/saved_query/{id}")
     public String deleteSavedQuery(
@@ -219,6 +228,7 @@ public class DatabaseAdminController {
                 redirectAttributes, "Saved query deleted successfully.");
     }
 
+    /** Checks role, username and account-protection rules before saving an account edit. */
     @PostMapping("/dbadmin/update/app_user/{id}")
     public String updateUser(
             @PathVariable Long id,
@@ -304,6 +314,7 @@ public class DatabaseAdminController {
                 redirectAttributes, "User updated successfully.");
     }
 
+    /** Checks self-deletion and the last DB_ADMIN; linked records produce a controlled database error. */
     @PostMapping("/dbadmin/delete/app_user/{id}")
     public String deleteUser(
             @PathVariable Long id,
@@ -355,6 +366,7 @@ public class DatabaseAdminController {
                 redirectAttributes, "User deleted successfully.");
     }
 
+    // Only these stored role names are recognized by the application's security rules.
     private boolean isValidRole(String role) {
 
         return "USER".equals(role)
@@ -362,6 +374,7 @@ public class DatabaseAdminController {
                 || "DB_ADMIN".equals(role);
     }
 
+    // Keeps an error message for the next request after redirecting to the edit page.
     private String redirectWithError(
             RedirectAttributes redirectAttributes,
             String message) {
@@ -371,6 +384,7 @@ public class DatabaseAdminController {
         return "redirect:/dbadmin/update";
     }
 
+    // Keeps a successful operation's message across the redirect.
     private String redirectWithSuccess(
             RedirectAttributes redirectAttributes,
             String message) {

@@ -3,6 +3,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
+/** Extracts sentence-sized claims from prose while skipping headings and fenced code. */
 @Service
 public class ClaimExtractor {
     // Smallest sentence (in words) that is worth checking as a claim.
@@ -55,6 +56,7 @@ public class ClaimExtractor {
         text = text.replace("**", "").replace("__", "").replace("`", "");
         return text.trim();
     }
+    // Counts words for the minimum-claim-length check in extractClaims.
     private int wordCount(String text) {
         if (text.isBlank()) {
             return 0;

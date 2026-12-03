@@ -30,6 +30,7 @@ public class DatabaseRecordService {
         this.claims = claims;
     }
 
+    /** Clears stale claims and scores when the question or answer changes; returns false for an unchanged record. */
     @Transactional
     public boolean updateSavedQuery(Long id, String question, String answer) {
 
@@ -62,6 +63,7 @@ public class DatabaseRecordService {
         return true;
     }
 
+    /** Validates an admin claim edit, marks it as manual and recalculates the parent question's scores. */
     @Transactional
     public void updateClaimResult(Long id, String claimText, String verdict,
                                   String evidenceSource, String explanation) {
@@ -100,6 +102,7 @@ public class DatabaseRecordService {
         refreshSummary(claim.getSavedQuery());
     }
 
+    /** Deletes one claim and refreshes its parent's summary in the same transaction. */
     @Transactional
     public void deleteClaimResult(Long id) {
 
@@ -112,17 +115,20 @@ public class DatabaseRecordService {
         refreshSummary(query);
     }
 
+    // Gives the controller a readable validation error when a requested claim no longer exists.
     private ClaimResult requireClaim(Long id) {
 
         return claims.findById(id).orElseThrow(
                 () -> new IllegalArgumentException("Claim result not found."));
     }
 
+    // Stores blank optional fields consistently as null.
     private static String optionalText(String text) {
 
         return text == null || text.isBlank() ? null : text.trim();
     }
 
+    // Recounts the remaining stored verdicts after a claim edit or deletion.
     private void refreshSummary(SavedQuery query) {
 
         int supported = 0;
@@ -146,6 +152,7 @@ public class DatabaseRecordService {
                         supported, contradicted, unresolved));
     }
 
+    // Saves matching counts and percentages; no remaining claims leaves stored coverage unknown.
     private void storeSummary(SavedQuery query, VerificationSummary summary) {
 
         query.setSupportedClaims(summary.getSupported());

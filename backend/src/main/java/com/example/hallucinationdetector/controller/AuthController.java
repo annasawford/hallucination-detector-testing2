@@ -51,21 +51,25 @@ public class AuthController {
         this.feverEvaluationService = feverEvaluationService;
     }
 
+    /** Opens the login form; Spring Security processes the submitted credentials. */
     @GetMapping("/login")
     public String showLogin() {
         return "Html/login";
     }
 
+    /** Opens public signup for regular users; privileged demo accounts come from schema.sql. */
     @GetMapping("/register")
     public String showRegister() {
         return "Html/register";
     }
 
+    /** Opens the database administrator's navigation page. */
     @GetMapping("/dbadmin")
     public String showDatabaseAdmin() {
         return "Html/dbadmin_mainview";
     }
 
+    /** Loads live database totals and the local FEVER diagnostic for the admin dashboard. */
     @GetMapping("/admin")
     public String showAdmin(Model model) {
 
@@ -132,6 +136,7 @@ public class AuthController {
         return "Html/admin_mainview";
     }
 
+    /** Validates signup, hashes the password with BCrypt and always stores the USER role. */
     @PostMapping("/register")
     public String register(@RequestParam String username,
                            @RequestParam String password,
@@ -176,6 +181,7 @@ public class AuthController {
         return "redirect:/login";
     }
 
+    // Returns a readable validation message without putting passwords back into the form.
     private String registerError(Model model, String message) {
         model.addAttribute("error", message);
         return "Html/register";

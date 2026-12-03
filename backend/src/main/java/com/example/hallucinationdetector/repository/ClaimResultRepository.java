@@ -10,10 +10,13 @@ import org.springframework.data.repository.query.Param;
 public interface ClaimResultRepository
         extends JpaRepository<ClaimResult, Long> {
 
+    /** Counts one verdict type for the live administrator statistics. */
     long countByVerdict(String verdict);
 
+    /** Retrieves a question's stored claim details in ID order. */
     java.util.List<ClaimResult> findBySavedQuery_IdOrderByIdAsc(Long savedQueryId);
 
+    /** Deletes child claims using a bound question ID; callers provide the transaction. */
     @Modifying
     @Query("delete from ClaimResult result where result.savedQuery.id = :questionId")
     void deleteForQuestion(@Param("questionId") Long questionId);

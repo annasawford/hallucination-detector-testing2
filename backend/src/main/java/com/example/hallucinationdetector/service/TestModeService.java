@@ -23,6 +23,7 @@ public class TestModeService {
     private record DemoCase(String answer, List<String> evidence) {
     }
 
+    // Samples contain true, false and unsupported statements so all verdicts can be demonstrated.
     private static final Map<String, DemoCase> DEMO_CASES = Map.of(
 
         "what is java",
@@ -60,11 +61,13 @@ public class TestModeService {
         return enabled;
     }
 
+    /** Changes the running mode; restarting restores the configured default. */
     public void setEnabled(boolean enabled) {
 
         this.enabled = enabled;
     }
 
+    /** Supplies the exact questions offered by the predefined offline examples. */
     public List<String> getExampleQuestions() {
 
         return List.of(
@@ -73,6 +76,7 @@ public class TestModeService {
         );
     }
 
+    /** Returns a prepared answer for a matching demo question, or null for an unknown question. */
     public String generateAnswer(String question) {
 
         DemoCase demo = DEMO_CASES.get(
@@ -85,6 +89,7 @@ public class TestModeService {
         return demo.answer();
     }
 
+    /** Calculates verdicts with the Java checker and local evidence, without any external API calls. */
     public List<VerifiedClaim> verifyClaims(
             String question, List<String> claims) {
 
@@ -129,6 +134,7 @@ public class TestModeService {
         return results;
     }
 
+    // Allows differences in case, punctuation and spacing when looking up a demo question.
     private String normalizeQuestion(String question) {
 
         if (question == null) {

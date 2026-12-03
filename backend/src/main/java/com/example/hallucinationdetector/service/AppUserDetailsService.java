@@ -14,6 +14,7 @@ public class AppUserDetailsService implements UserDetailsService {
         this.repository = repository;
     }
 
+    /** Loads the stored password hash and role for Spring Security's login checks. */
     @Override
     public UserDetails loadUserByUsername(String username) {
         AppUser account = repository.findByUsername(username)

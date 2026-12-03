@@ -38,6 +38,7 @@ public class LLMClient {
     private static final String API_URL =
             "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 
+    // Prefers the admin's temporary key, then the Spring setting, then GEMINI_API_KEY.
     private String resolveKey() {
         if (apiKeyService.hasTemporaryKey()) {
             return apiKeyService.getKey();
@@ -50,6 +51,7 @@ public class LLMClient {
         return env == null ? "" : env.trim();
     }
 
+    /** Returns Gemini's text or an Error: message that the controller can handle without crashing. */
     public String askLLM(String prompt) {
         String apiKey = resolveKey();
 
@@ -118,10 +120,12 @@ public class LLMClient {
         }
     }
 
+/** Returns the configured model name shown on the admin page. */
 public String getActiveModel() {
     return model;
 }
 
+/** Reports key availability without exposing the key itself. */
 public boolean isApiKeyConfigured() {
     return !resolveKey().isEmpty();
 }}

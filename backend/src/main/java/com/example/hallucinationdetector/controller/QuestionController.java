@@ -56,6 +56,7 @@ public class QuestionController {
         this.testModeService = testModeService;
     }
 
+    /** Prepares the question form with the current mode and available offline examples. */
     @GetMapping("/")
     public String showForm(Model model) {
 
@@ -72,6 +73,7 @@ public class QuestionController {
         return "Html/index";
     }
 
+    /** Runs the selected answer/verification flow, calculates its summary and saves owned history. */
     @PostMapping("/submit")
     public String submit(
             @RequestParam("question") String question,

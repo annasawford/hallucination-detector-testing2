@@ -27,6 +27,7 @@ public class WikipediaClient {
             "a", "an", "the", "of", "to", "in", "on", "for",
             "is", "are", "was", "were", "be", "and", "or");
 
+    /** Holds an article's title, introduction text, source URL and Wikipedia search rank. */
     public static class Passage {
         private final String title;
         private final String text;
@@ -63,6 +64,7 @@ public class WikipediaClient {
 
     private final ObjectMapper mapper = new ObjectMapper();
 
+    /** Retrieves up to five article introductions and returns them in Wikipedia search order. */
     public List<Passage> search(String query) {
         List<Passage> passages = new ArrayList<>();
 
@@ -142,6 +144,7 @@ public class WikipediaClient {
         return passages;
     }
 
+    // Uses familiar CS topic names when available; otherwise keeps the first eight non-common words.
     private String simplifyQuery(String query) {
         String q = query.trim();
 
@@ -190,12 +193,14 @@ public class WikipediaClient {
         return searchWords.isEmpty() ? q : String.join(" ", searchWords);
     }
 
+    // Builds a source link from the article title, escaping spaces and special characters.
     private static String makeUrl(String title) {
         return "https://en.wikipedia.org/wiki/"
                 + encode(title.replace(' ', '_'))
                         .replace("+", "%20");
     }
 
+    // Encodes text safely for a Wikipedia query or article URL.
     private static String encode(String value) {
         return URLEncoder.encode(
                 value,

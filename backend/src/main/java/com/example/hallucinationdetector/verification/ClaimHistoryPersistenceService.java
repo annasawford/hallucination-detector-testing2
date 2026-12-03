@@ -17,6 +17,7 @@ public class ClaimHistoryPersistenceService {
         this.results = results;
     }
 
+    /** Stores all claim details in a separate transaction; a failed batch can roll back together. */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void saveClaims(SavedQuery query, List<VerifiedClaim> claims) {
         if (claims == null || claims.isEmpty()) return;

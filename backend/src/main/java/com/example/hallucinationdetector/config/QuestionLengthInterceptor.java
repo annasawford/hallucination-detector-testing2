@@ -5,9 +5,8 @@ import com.example.hallucinationdetector.service.AuditLogger;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 /**
- * Input validation (security function). Refuses a question longer than MAX_LENGTH characters
- * before it reaches the controllers, the AI service or the database.
- * Applies to POST /submit and POST /verify.
+ * Optional pre-controller question-length check. This component must be registered with
+ * Spring MVC to run; the current /submit controller already enforces its own length limit.
  */
 @Component
 public class QuestionLengthInterceptor implements HandlerInterceptor {

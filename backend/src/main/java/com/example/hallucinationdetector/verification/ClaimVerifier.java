@@ -14,7 +14,7 @@ import com.example.hallucinationdetector.factcheck.VerificationResult;
 import com.example.hallucinationdetector.llm.LLMClient;
 import com.example.hallucinationdetector.verification.WikipediaClient.Passage;
 
-/** Checks claims against Wikipedia using Gemini, and falls back to a simple word-match check if Gemini fails. */
+/** Retrieves Wikipedia evidence and provides separate Gemini and Java verification paths. */
 @Service
 public class ClaimVerifier {
     private final WikipediaClient wikipedia;
@@ -26,11 +26,13 @@ public class ClaimVerifier {
         this.llm = llm;
     }
 
+    /** Uses Gemini to judge retrieved evidence; QuestionController handles a failed-verification fallback. */
     public List<VerifiedClaim> verify(String question, List<String> claims) {
         List<VerifiedClaim> results = new ArrayList<>();
         List<Passage> questionPassages = null;
         Passage reusablePassage = null;
 
+        // Repeated claims share their search results within this answer.
         Map<String, List<Passage>> passagesByClaim = new LinkedHashMap<>();
         for (String claim : claims) {
             passagesByClaim.computeIfAbsent(claim, wikipedia::search);
@@ -45,6 +47,7 @@ public class ClaimVerifier {
                             "No Wikipedia passage was retrieved.", 0.0)
                     : checkAgainstPassage(question, claim, usedPassage);
 
+            // Try another topic source when the first passage does not settle the claim.
             if ("Insufficient evidence".equals(result.getLabel())) {
                 String firstSource = result.getSource();
                 Passage alternate = findTopicPassage(question, firstSource, passagesByClaim);
@@ -80,6 +83,7 @@ public class ClaimVerifier {
                 }
             }
 
+            // A useful source can also be checked against later claims about the same topic.
             if (hasDefiniteVerdict(result)) {
                 reusablePassage = usedPassage;
             }
@@ -164,6 +168,7 @@ public class ClaimVerifier {
         }
     }
 
+    // Prefers the longest cached article-title match in the original question, excluding the first source.
     private Passage findTopicPassage(String question, String firstSource,
             Map<String, List<Passage>> passagesByClaim) {
 
@@ -186,25 +191,30 @@ public class ClaimVerifier {
                 .orElse(null);
     }
 
+    // Removes a trailing title qualifier such as "(programming language)" before topic matching.
     private String articleTopic(Passage passage) {
         return normalizeTopic(
                 passage.getTitle().replaceFirst("\\s*\\([^)]*\\)$", ""));
     }
 
+    // Makes title and question comparisons independent of case and punctuation.
     private String normalizeTopic(String text) {
         return text.toLowerCase(Locale.ROOT)
                 .replaceAll("[^\\p{L}\\p{N}]+", " ").trim();
     }
 
+    // Only supported and contradicted results count as resolved claims.
     private boolean hasDefiniteVerdict(VerifiedClaim claim) {
         return "Supported".equals(claim.getLabel())
                 || "Contradicted".equals(claim.getLabel());
     }
 
+    /** Checks one claim with Gemini when no original-question context was supplied. */
     public VerifiedClaim checkAgainstPassage(String claim, Passage passage) {
         return checkAgainstPassage("", claim, passage);
     }
 
+    // Sends the claim and passage to Gemini; an unusable reply becomes Unchecked for the caller to handle.
     private VerifiedClaim checkAgainstPassage(
             String question, String claim, Passage passage) {
 

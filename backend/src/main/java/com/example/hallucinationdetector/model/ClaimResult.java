@@ -47,6 +47,7 @@ public class ClaimResult {
         this.explanation = explanation;
         this.createdAt = LocalDateTime.now();
     }
+    /** Changes the editable fields; DatabaseRecordService saves them and refreshes the parent scores. */
     public void updateDetails(String claimText, String verdict,
         String evidenceSource, String explanation) {
 

@@ -20,6 +20,7 @@ public class FeverEvaluationService {
         this.loader = loader;
     }
 
+    /** Loads the reviewed local pack and compares checker predictions with the expected labels. */
     public Report evaluate() throws IOException {
         return evaluate(loader.load());
     }
@@ -60,6 +61,7 @@ public class FeverEvaluationService {
             return results.stream().filter(r -> r.sample().eligible()
                     && r.predicted().equals("NOT ENOUGH INFO")).count();
         }
+        /** Correct / eligible cases * 100; unresolved predictions remain in the scored total. */
         public double accuracy() { return evaluated() == 0 ? 0 : 100.0 * correct() / evaluated(); }
     }
 }
