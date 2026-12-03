@@ -44,7 +44,7 @@ The application can create/update tables, but it does **not** create the Postgre
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d hallucination_db -v ON_ERROR_STOP=1 -f ".\database\schema.sql"
 ```
 
-Enter your PostgreSQL password when prompted. Adjust `18` if your PostgreSQL installation uses another version. On macOS/Linux, use `psql` in place of the full Windows executable path.
+Enter your PostgreSQL password when prompted. Adjust `18` if your PostgreSQL installation uses another version.
 
 If `hallucination_db` already exists, skip creating it and run the schema against that database. The script preserves existing records and skips demo usernames that already exist; it does not reset their passwords. Run it as `postgres` or an account allowed to create tables and the `pgcrypto` extension used to hash demo passwords.
 
@@ -69,15 +69,6 @@ $env:DB_PASSWORD = "your-postgres-password"
 $env:APP_TEST_MODE = "true"
 cd backend
 .\mvnw.cmd spring-boot:run
-```
-
-**macOS/Linux**, from the project folder:
-
-```bash
-export DB_PASSWORD="your-postgres-password"
-export APP_TEST_MODE="true"
-cd backend
-sh ./mvnw spring-boot:run
 ```
 
 Wait for the application to finish starting, then open [http://localhost:8080](http://localhost:8080). Keep the terminal open; press **Ctrl+C** to stop the app. PostgreSQL data remains saved when the app stops or restarts.
@@ -115,7 +106,7 @@ $env:DB_URL = "jdbc:postgresql://localhost:5432/your_database"
 
 **Manual demo:** In live mode, sign in as a User, choose **Manual Mode**, enter `How many bits are in an IPv4 address?`, and paste `An IPv4 address contains 32 bits. An IPv4 address contains 64 bits.` Submit and expand the claim evidence. Live retrieval can affect the verdicts.
 
-**Generate Mode:** Before starting the app, set `$env:GEMINI_API_KEY = "your-gemini-api-key"` in PowerShell (or `export GEMINI_API_KEY="your-gemini-api-key"` on macOS/Linux). Alternatively, an Admin can enter a temporary key under **API & Models**; it is kept in memory and cleared on restart. When generation fails, the app switches the form to Manual Mode and keeps the question.
+**Generate Mode:** Before starting the app, set `$env:GEMINI_API_KEY = "your-gemini-api-key"` in PowerShell. Alternatively, an Admin can enter a temporary key under **API & Models**; it is kept in memory and cleared on restart. When generation fails, the app switches the form to Manual Mode and keeps the question.
 
 Users can view and delete their own history. Admins can view statistics and run FEVER evaluation. Database Admins can browse, edit, and delete accounts, saved questions, and claim results.
 
@@ -170,7 +161,7 @@ To run just the database record service tests:
 .\mvnw.cmd "-Dtest=DatabaseRecordServiceTest" test
 ```
 
-On macOS/Linux, replace `.\mvnw.cmd` with `sh ./mvnw`. To run the packaged app, use the following from `backend/` with the same environment variables and sibling folders:
+To run the packaged app, use the following from `backend/` with the same environment variables and sibling folders:
 
 ```text
 java -jar target/hallucinationdetector-0.0.1-SNAPSHOT.jar
