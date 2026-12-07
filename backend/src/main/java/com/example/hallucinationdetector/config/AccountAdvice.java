@@ -7,6 +7,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+/** Gives every page the logged-in user's name and role so the page can show them. */
 @ControllerAdvice
 public class AccountAdvice {
     @ModelAttribute

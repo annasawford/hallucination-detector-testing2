@@ -3,9 +3,6 @@ package com.example.hallucinationdetector.controller;
 import com.example.hallucinationdetector.repository.SavedQueryRepository;
 import com.example.hallucinationdetector.repository.AppUserRepository;
 import com.example.hallucinationdetector.model.AppUser;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataAccessException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,16 +12,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.example.hallucinationdetector.repository.ClaimResultRepository;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.List;
 import com.example.hallucinationdetector.model.SavedQuery;
 import com.example.hallucinationdetector.model.ClaimResult;
-
-/** Displays and deletes the signed-in user's own saved questions and verification results. */
+/** Shows a user's own past questions and lets them delete them. Users only see their own records. */
 @Controller
 public class HistoryController {
-    private static final Logger log = LoggerFactory.getLogger(HistoryController.class);
 
     private final SavedQueryRepository repository;
     private final AppUserRepository userRepository;
@@ -38,24 +34,8 @@ public class HistoryController {
         this.claimResultRepository = claimResultRepository;
     }
 
-    /** Loads owned history and shows a retry message if a required database read fails. */
     @GetMapping("/history")
     public String viewHistory(Model model, Authentication authentication) {
-        try {
-            loadHistory(model, authentication);
-        } catch (DataAccessException ex) {
-            // Discard incomplete results; an unavailable database is different from an empty history.
-            log.warn("Unable to load saved question history", ex);
-            model.addAttribute("history", List.of());
-            model.addAttribute("claimsByQuestion", Map.of());
-            model.addAttribute("summaries", Map.of());
-            model.addAttribute("historyLoadError", "Your question history is temporarily unavailable. Please try again.");
-        }
-        return "Html/userhistory";
-    }
-
-    /** Publish history and summaries only after every required database read succeeds. */
-    private void loadHistory(Model model, Authentication authentication) {
         AppUser user = currentUser(authentication);
 
         List<SavedQuery> history = repository.findByOwner_IdOrderByCreatedAtDesc(user.getId());
@@ -85,9 +65,9 @@ public class HistoryController {
         model.addAttribute("claimsByQuestion", claimsByQuestion);
         model.addAttribute("summaries", summaries);
 
+        return "Html/userhistory";
     }
 
-    /** Deletes only an owned question, removing its claims first in the same transaction. */
     @Transactional 
     @PostMapping("/history/delete/{id}")
     public String deleteQuestion(
@@ -116,7 +96,6 @@ public class HistoryController {
         return "redirect:/history";
     }
 
-    // Resolves the signed-in account so ownership checks use its database ID.
     private AppUser currentUser(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             throw new org.springframework.security.access.AccessDeniedException("Login required");
