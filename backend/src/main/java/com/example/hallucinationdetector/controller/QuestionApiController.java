@@ -11,6 +11,7 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.transaction.annotation.Transactional;
 
 /** REST API for a user's saved questions. All data is scoped to the logged-in user. */
 /** RestCOntroller tells Spring this class returns JSON, not web pages. */
@@ -44,6 +45,19 @@ public class QuestionApiController {
         AppUser user = currentUser(auth);
         return queries.findByIdAndOwner_Id(id, user.getId())
                 .map(q -> ResponseEntity.ok(toDto(q)))
+                .orElse(ResponseEntity.notFound().build());
+    }
+        /** Deletes one of the caller's questions and its claims. Returns 204, or 404 if not theirs. */
+    @DeleteMapping("/{id}")
+    @Transactional
+    public ResponseEntity<Void> delete(@PathVariable Long id, Authentication auth) {
+        AppUser user = currentUser(auth);
+        return queries.findByIdAndOwner_Id(id, user.getId())
+                .map(q -> {
+                    claims.deleteForQuestion(id);
+                    queries.delete(q);
+                    return ResponseEntity.noContent().<Void>build();
+                })
                 .orElse(ResponseEntity.notFound().build());
     }
 
