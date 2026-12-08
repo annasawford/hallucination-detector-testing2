@@ -1,6 +1,7 @@
 package com.example.hallucinationdetector;
 
 import com.example.hallucinationdetector.config.AccountAdvice;
+import com.example.hallucinationdetector.config.DatabaseErrorHandler;
 import com.example.hallucinationdetector.config.SecurityConfig;
 import com.example.hallucinationdetector.controller.HistoryController;
 import com.example.hallucinationdetector.model.AppUser;
@@ -42,7 +43,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class HistoryPageTest {
     @Configuration(proxyBeanMethods = false)
     @EnableAutoConfiguration
-    @Import({ HistoryController.class, AccountAdvice.class, SecurityConfig.class })
+    @Import({ HistoryController.class, DatabaseErrorHandler.class, AccountAdvice.class, SecurityConfig.class })
     static class PageConfiguration { }
 
     @Autowired WebApplicationContext context;
@@ -135,13 +136,12 @@ class HistoryPageTest {
     }
 
     private String assertUnavailable() throws Exception {
-        var response = mvc.perform(get("/history").session(session)).andExpect(status().isOk())
-                .andExpect(model().attribute("history", List.of()))
-                .andExpect(model().attribute("claimsByQuestion", java.util.Map.of()))
-                .andExpect(model().attribute("summaries", java.util.Map.of())).andReturn();
+        var response = mvc.perform(get("/history").session(session)).andExpect(status().isServiceUnavailable())
+                .andExpect(view().name("Html/database-error")).andReturn();
         String html = response.getResponse().getContentAsString();
-        assertTrue(html.contains("Your question history is temporarily unavailable. Please try again."));
-        assertTrue(html.contains("href=\"/history\">Try again</a>"));
+        assertTrue(html.contains("We couldn&#39;t load the requested information") || html.contains("We couldn't load the requested information"));
+        assertTrue(html.contains("href=\"/history\""));
+        assertTrue(html.contains("Try again"));
         assertFalse(html.contains("No saved questions for this account yet"));
         assertFalse(html.contains("Internal database failure"));
         return html;
