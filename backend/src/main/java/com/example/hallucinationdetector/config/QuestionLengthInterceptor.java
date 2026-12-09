@@ -10,16 +10,17 @@ import jakarta.servlet.http.HttpServletResponse;
  */
 @Component
 public class QuestionLengthInterceptor implements HandlerInterceptor {
-    public static final int MAX_LENGTH = 1000;
-    private final AuditLogger audit;
-    public QuestionLengthInterceptor(AuditLogger audit) {
-        this.audit = audit;
+    public static final int MAX_LENGTH = 1000;                //longest question allowed
+    private final AuditLogger audit;                
+    public QuestionLengthInterceptor(AuditLogger audit) {    //constructor, spring passes in auditLogger
+        this.audit = audit;                                  //saves logger in field above so other method can use it
     }
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
         String question = request.getParameter("question");
         if (question != null && question.length() > MAX_LENGTH) {
+            //writes securite line to log with length and page called
             audit.log("SECURITY question rejected (too long: " + question.length() + " characters) "
                     + request.getRequestURI());
             response.sendError(HttpServletResponse.SC_BAD_REQUEST,
