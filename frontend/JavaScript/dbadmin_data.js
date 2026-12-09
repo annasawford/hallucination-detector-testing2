@@ -7,6 +7,91 @@ const feedback = document.getElementById("dbadmin-feedback");
 const saveButton = document.getElementById("dbadmin-save");
 const deleteButton = document.getElementById("dbadmin-delete");
 
+// Search controls shared by both pages.
+const searchInput = document.getElementById("dbadmin-search");
+const clearSearchButton = document.getElementById("dbadmin-clear-search");
+const rowCount = document.getElementById("dbadmin-row-count");
+const noResults = document.getElementById("dbadmin-no-results");
+
+function getSearchTerm() {
+
+    return searchInput
+        ? searchInput.value.trim().toLowerCase()
+        : "";
+}
+
+// Updates the number of matching records.
+function updateSearchCount(matching, total) {
+
+    if (rowCount) {
+
+        rowCount.textContent =
+            `Showing ${matching} of ${total} ${tableSelect.value} records`;
+    }
+
+    if (noResults) {
+
+        noResults.hidden =
+            matching !== 0 || getSearchTerm() === "";
+    }
+}
+
+// Searches records on the database view page.
+function filterViewRecords() {
+
+    const container = document.getElementById(
+        "dbadmin-table-container"
+    );
+
+    if (!container) {
+        return;
+    }
+
+    const searchTerm = getSearchTerm();
+
+    const rows = container.querySelectorAll(
+        ".dbadmin-table tbody tr"
+    );
+
+    let matching = 0;
+
+    for (const row of rows) {
+
+        const searchableText =
+            row.textContent.toLowerCase();
+
+        const matches =
+            searchableText.includes(searchTerm);
+
+        row.hidden = !matches;
+
+        if (matches) {
+            matching++;
+        }
+    }
+
+    updateSearchCount(matching, rows.length);
+}
+
+// Checks whether an editable record matches the search.
+function recordMatchesSearch(record, searchTerm) {
+
+    const searchableValues = [
+
+        record.value,
+        record.textContent,
+        ...Object.values(record.dataset)
+
+    ];
+
+    const searchableText = searchableValues
+        .join(" ")
+        .toLowerCase();
+
+    return searchableText.includes(searchTerm);
+}
+
+// Creates an editable form field.
 function addField(label, name, value, multiline = false) {
 
     const wrapper = document.createElement("label");
@@ -35,6 +120,7 @@ function addField(label, name, value, multiline = false) {
     fields.appendChild(wrapper);
 }
 
+// Displays the currently selected record.
 function showSelectedRecord() {
 
     fields.replaceChildren();
@@ -47,7 +133,15 @@ function showSelectedRecord() {
     deleteButton.disabled = !exists;
 
     if (!exists) {
-        feedback.textContent = "No records available in this table.";
+
+        editForm.removeAttribute("action");
+        deleteForm.removeAttribute("action");
+
+        feedback.textContent =
+            recordSelect.options.length === 0
+                ? "No matching records available."
+                : "Select a record to edit.";
+
         return;
     }
 
@@ -178,9 +272,11 @@ function showSelectedRecord() {
     }
 }
 
-function showTableRecords() {
+// Loads and filters records in the editor dropdown.
+function showTableRecords(preserveSelection = false) {
 
     const sources = {
+
         saved_query: "dbadmin-source-queries",
         app_user: "dbadmin-source-users",
         claim_result: "dbadmin-source-claims"
@@ -190,40 +286,142 @@ function showTableRecords() {
         sources[tableSelect.value]
     );
 
+    const previousSelection = recordSelect.value;
+    const searchTerm = getSearchTerm();
+
     recordSelect.replaceChildren();
 
-    for (const record of source.options) {
+    const records = source
+        ? Array.from(source.options)
+        : [];
 
-        const option = record.cloneNode(true);
+    let matching = 0;
 
-        recordSelect.appendChild(option);
+    for (const record of records) {
+
+        if (recordMatchesSearch(record, searchTerm)) {
+
+            const option = record.cloneNode(true);
+
+            recordSelect.appendChild(option);
+
+            matching++;
+        }
+    }
+
+    recordSelect.disabled = matching === 0;
+
+    updateSearchCount(matching, records.length);
+
+    // Preserve the selected record if it still matches.
+    if (preserveSelection) {
+
+        const stillAvailable = Array.from(
+            recordSelect.options
+        ).some(option =>
+            option.value === previousSelection
+        );
+
+        if (previousSelection && stillAvailable) {
+
+            recordSelect.value = previousSelection;
+
+            // Preserve any unsaved changes to the selected record.
+            return;
+        }
+
+        // Require the administrator to select a matching record.
+        recordSelect.selectedIndex = -1;
     }
 
     showSelectedRecord();
 }
 
+// Initialize database view searching.
+if (document.body.dataset.dbadminPage === "view") {
+
+    if (searchInput) {
+
+        searchInput.addEventListener(
+            "input", filterViewRecords
+        );
+    }
+
+    if (clearSearchButton && searchInput) {
+
+        clearSearchButton.addEventListener("click", () => {
+
+            searchInput.value = "";
+
+            filterViewRecords();
+
+            searchInput.focus();
+        });
+    }
+
+    filterViewRecords();
+}
+
+// Initialize the database record editor.
 if (tableSelect && recordSelect && editForm &&
     deleteForm && fields && feedback &&
     saveButton && deleteButton) {
 
-    tableSelect.addEventListener(
-        "change", showTableRecords
-    );
+    // Reset the search when switching database tables.
+    tableSelect.addEventListener("change", () => {
+
+        if (searchInput) {
+            searchInput.value = "";
+        }
+
+        showTableRecords();
+    });
 
     recordSelect.addEventListener(
         "change", showSelectedRecord
     );
+
+    if (searchInput) {
+
+        searchInput.addEventListener("input", () => {
+
+            showTableRecords(true);
+        });
+    }
+
+    if (clearSearchButton && searchInput) {
+
+        clearSearchButton.addEventListener("click", () => {
+
+            searchInput.value = "";
+
+            showTableRecords(true);
+
+            searchInput.focus();
+        });
+    }
 
     document.getElementById("dbadmin-cancel")
         .addEventListener("click", showSelectedRecord);
 
     editForm.addEventListener("submit", event => {
 
+        const selected = recordSelect.selectedOptions[0];
+
+        if (!selected || !selected.value) {
+
+            event.preventDefault();
+
+            feedback.textContent =
+                "Please select a record before saving.";
+
+            return;
+        }
+
         if (tableSelect.value !== "saved_query") {
             return;
         }
 
-        const selected = recordSelect.selectedOptions[0];
         const data = new FormData(editForm);
 
         if (
