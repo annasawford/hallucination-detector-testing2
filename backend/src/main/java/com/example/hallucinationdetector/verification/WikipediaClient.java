@@ -18,12 +18,11 @@ import org.springframework.stereotype.Service;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-/** Gets short pieces of Wikipedia text to use as evidence. Returns an empty list if the internet fails. */
 
+/** Retrieves Wikipedia introductions for use as reference evidence. */
 @Service
 public class WikipediaClient {
-
-    /** Settings are shared by live searches and return to these defaults after a restart. */
+    /** Limits used by live searches; changes last until the application restarts. */
     public record RetrievalSettings(int articleLimit, int excerptLength) { }
 
     private static final RetrievalSettings DEFAULT_SETTINGS = new RetrievalSettings(5, 1200);
@@ -169,7 +168,6 @@ public class WikipediaClient {
 
             passages.sort(
                     Comparator.comparingInt(Passage::getRank));
-
         } catch (Exception e) {
             System.err.println(
                     "Wikipedia retrieval failed: " + e.getMessage());

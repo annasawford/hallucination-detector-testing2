@@ -1,3 +1,4 @@
+// Login validation and password visibility.
 const passwordInput = document.getElementById('password');
 const togglePasswordButton = document.getElementById('toggle-password');
 

@@ -3,11 +3,11 @@ package com.example.hallucinationdetector.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+
 /** Represents one claim taken from an AI answer, with its verdict, source and explanation. */
 @Entity
 @Table(name = "claim_result")
 public class ClaimResult {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -39,7 +39,6 @@ public class ClaimResult {
             String verdict,
             String evidenceSource,
             String explanation) {
-
         this.savedQuery = savedQuery;
         this.claimText = claimText;
         this.verdict = verdict;
@@ -47,15 +46,16 @@ public class ClaimResult {
         this.explanation = explanation;
         this.createdAt = LocalDateTime.now();
     }
+
     /** Changes the editable fields; DatabaseRecordService saves them and refreshes the parent scores. */
     public void updateDetails(String claimText, String verdict,
         String evidenceSource, String explanation) {
-
     this.claimText = claimText;
     this.verdict = verdict;
     this.evidenceSource = evidenceSource;
     this.explanation = explanation;
     }
+
     public Long getId() {
         return id;
     }

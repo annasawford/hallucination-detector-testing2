@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 /** Handles admin edits and deletes, and keeps the saved scores correct afterwards. */
 @Service
 public class DatabaseRecordService {
-
     private static final Set<String> VERDICTS = Set.of(
             "Supported", "Contradicted",
             "Insufficient evidence", "Unchecked", "Unresolved");
@@ -30,10 +29,12 @@ public class DatabaseRecordService {
         this.claims = claims;
     }
 
-    /** Clears stale claims and scores when the question or answer changes; returns false for an unchanged record. */
+    /**
+     * Clears stale claims and scores when the question or answer changes; returns false for an
+     * unchanged record.
+     */
     @Transactional
     public boolean updateSavedQuery(Long id, String question, String answer) {
-
         SavedQuery query = queries.findById(id).orElseThrow(
                 () -> new IllegalArgumentException("Saved query not found."));
 
@@ -67,7 +68,6 @@ public class DatabaseRecordService {
     @Transactional
     public void updateClaimResult(Long id, String claimText, String verdict,
                                   String evidenceSource, String explanation) {
-
         ClaimResult claim = requireClaim(id);
 
         if (claimText == null || claimText.isBlank()) {
@@ -105,7 +105,6 @@ public class DatabaseRecordService {
     /** Deletes one claim and refreshes its parent's summary in the same transaction. */
     @Transactional
     public void deleteClaimResult(Long id) {
-
         ClaimResult claim = requireClaim(id);
         SavedQuery query = claim.getSavedQuery();
 
@@ -117,27 +116,23 @@ public class DatabaseRecordService {
 
     // Gives the controller a readable validation error when a requested claim no longer exists.
     private ClaimResult requireClaim(Long id) {
-
         return claims.findById(id).orElseThrow(
                 () -> new IllegalArgumentException("Claim result not found."));
     }
 
     // Stores blank optional fields consistently as null.
     private static String optionalText(String text) {
-
         return text == null || text.isBlank() ? null : text.trim();
     }
 
     // Recounts the remaining stored verdicts after a claim edit or deletion.
     private void refreshSummary(SavedQuery query) {
-
         int supported = 0;
         int contradicted = 0;
         int unresolved = 0;
 
         for (ClaimResult claim :
                 claims.findBySavedQuery_IdOrderByIdAsc(query.getId())) {
-
             if ("Supported".equalsIgnoreCase(claim.getVerdict())) {
                 supported++;
             } else if ("Contradicted".equalsIgnoreCase(claim.getVerdict())) {
@@ -154,7 +149,6 @@ public class DatabaseRecordService {
 
     // Saves matching counts and percentages; no remaining claims leaves stored coverage unknown.
     private void storeSummary(SavedQuery query, VerificationSummary summary) {
-
         query.setSupportedClaims(summary.getSupported());
         query.setContradictedClaims(summary.getContradicted());
         query.setUnresolvedClaims(summary.getUnresolved());

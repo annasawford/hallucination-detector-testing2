@@ -1,7 +1,4 @@
-.userhistory-page {
-    min-height: 100vh;
-}
-
+/* Question history */
 .userhistory-container {
     max-width: 950px;
     margin: 0 auto;
@@ -18,13 +15,11 @@
     margin-bottom: 10px;
 }
 
-.userhistory-header p,
-.userhistory-account p {
+.userhistory-header p {
     color: #c9d1e8;
     line-height: 1.6;
 }
 
-.userhistory-account,
 .userhistory-card {
     background: rgba(10, 15, 40, 0.82);
     border: 1px solid rgba(0, 245, 255, 0.45);
@@ -33,56 +28,12 @@
     box-shadow: 0 0 20px rgba(0, 245, 255, 0.1);
 }
 
-.userhistory-account {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 12px;
-}
-
-.userhistory-account > div {
-    flex: 1 1 100%;
-}
-
-.userhistory-account h2 {
-    margin: 0;
-}
-
-.userhistory-account label {
-    font-weight: bold;
-}
-
-.userhistory-account input {
-    padding: 12px;
-    color: white;
-    background: #111c3a;
-    border: 1px solid #8290b2;
-    border-radius: 10px;
-}
-
-.userhistory-account button {
-    margin-top: 0;
-}
-
-.userhistory-current {
-    margin: 25px 0 15px;
-    color: #8defff;
-    font-weight: bold;
-}
-
-.userhistory-list {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
 .userhistory-card h2 {
     margin: 0;
     font-size: 22px;
 }
 
 .userhistory-card-header,
-.userhistory-score-row,
 .userhistory-card-actions {
     display: flex;
     justify-content: space-between;
@@ -103,45 +54,6 @@
     line-height: 1.65;
 }
 
-.userhistory-verification {
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid #435170;
-}
-
-.userhistory-verdict {
-    display: inline-block;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-weight: bold;
-    background: #243d60;
-    color: #8defff;
-}
-
-.userhistory-verdict.supported {
-    color: #a3f5d1;
-}
-
-.userhistory-verdict.unsupported {
-    color: #ff9abb;
-}
-
-.userhistory-verdict.uncertain {
-    color: #ffe59a;
-}
-
-.userhistory-score-track {
-    height: 10px;
-    overflow: hidden;
-    border-radius: 20px;
-    background: #28334f;
-}
-
-.userhistory-score-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #00f5ff, #9d4edd);
-}
-
 .userhistory-card-actions {
     justify-content: flex-end;
     margin-top: 20px;
@@ -157,28 +69,11 @@
     background: #a12c61;
 }
 
-.userhistory-empty {
-    text-align: center;
-    padding: 35px;
-    color: #c9d1e8;
-}
-
-.userhistory-feedback {
-    min-height: 20px;
-    color: #a3f5d1;
-}
-
-.userhistory-home {
-    color: #74ecff;
-    font-weight: bold;
-}
-
 @media (max-width: 600px) {
     .userhistory-container {
         padding: 20px 14px 45px;
     }
 
-    .userhistory-account,
     .userhistory-card {
         padding: 17px;
     }
@@ -191,7 +86,6 @@
     color: #12284a;
     font-family: Arial, sans-serif;
 }
-
 
 .userhistory-page .userhistory-container {
     flex: 1;
@@ -221,7 +115,6 @@
     font-size: 16px;
 }
 
-
 .history-content-card {
     background: #ffffff;
     border: 1px solid #d6e4f7;
@@ -236,18 +129,10 @@
     margin: 0 0 20px;
 }
 
-
-.userhistory-page #userhistory-feedback {
-    color: #5b6f8f;
-    font-size: 15px;
-}
-
-
 .userhistory-page #userhistory-list {
     width: 100%;
     color: #12284a;
 }
-
 
 @media (max-width: 720px) {
     .userhistory-page .userhistory-container {
@@ -270,10 +155,17 @@
     box-shadow: 0 5px 18px rgba(30, 90, 180, 0.07);
 }
 
-/* The accent follows the saved verdict counts; labels also identify every outcome. */
-.userhistory-page .userhistory-card.has-contradictions { border-left-color: #c43d4b; }
-.userhistory-page .userhistory-card.has-unresolved { border-left-color: #b77b18; }
-.userhistory-page .userhistory-card.all-supported { border-left-color: #26844b; }
+.userhistory-page .userhistory-card.has-contradictions {
+    border-left-color: #c43d4b;
+}
+
+.userhistory-page .userhistory-card.has-unresolved {
+    border-left-color: #b77b18;
+}
+
+.userhistory-page .userhistory-card.all-supported {
+    border-left-color: #26844b;
+}
 
 .userhistory-page .userhistory-card h2 {
     color: #0b2a5b !important;
@@ -329,7 +221,6 @@
     background: #ffe4e6;
 }
 
-/* Search and filters for the signed-in user's saved questions. */
 .userhistory-page .history-tools {
     display: flex;
     flex-wrap: wrap;
@@ -393,27 +284,153 @@
     outline-offset: 3px;
 }
 
-/* Stored verification summaries */
-.userhistory-page .history-verification{margin:20px 0 0;padding:20px 0 0;border-top:1px solid #d6e4f7;color:#12284a}
-.userhistory-page .history-verification h3{margin:0 0 12px;color:#0b2a5b;font-size:16px}
-.userhistory-page .history-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.userhistory-page .history-stats>div{padding:12px;border:1px solid #d6e4f7;border-radius:10px;background:white;text-align:center}
-.userhistory-page .history-stats span{display:block;font-size:12px;color:#5b6f8f}
-.userhistory-page .history-stats strong{display:block;margin-top:5px;font-size:22px;color:#0b2a5b}
-.userhistory-page .history-counts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;font-size:13px;font-weight:600}
-.userhistory-page .history-count, .userhistory-page .history-verdict{display:inline-block;padding:6px 10px;border:1px solid transparent;border-radius:8px;line-height:1.4}
-.userhistory-page .history-count-supported, .userhistory-page .history-verdict.supported{color:#166534;background:#eaf7ee;border-color:#b7dfc2}
-.userhistory-page .history-count-contradicted, .userhistory-page .history-verdict.contradicted{color:#9f2432;background:#fff1f2;border-color:#f1c1c9}
-.userhistory-page .history-count-unresolved, .userhistory-page .history-verdict.unresolved{color:#854d0e;background:#fff7e6;border-color:#edd49a}
-.userhistory-page .history-count.is-zero{color:#5b6f8f;background:#f4f6fa;border-color:#d8e1ec}
-.userhistory-page .history-note{font-size:13px;line-height:1.5;color:#5b6f8f;margin:12px 0}
-.userhistory-page .history-verification details{margin-top:16px}
-.userhistory-page .history-verification summary{cursor:pointer;color:#1457c9;font-weight:600}
-.userhistory-page .history-verification summary:focus-visible{outline:2px solid #1457c9;outline-offset:4px}
-.userhistory-page .history-claim{background:#fff;border:1px solid #d6e4f7;border-radius:10px;padding:14px;margin-top:10px;overflow-wrap:anywhere}
-.userhistory-page .history-claim p{margin:8px 0;line-height:1.5}
-.userhistory-page .history-claim-text{font-weight:600}
-.userhistory-page .history-verdict{font-size:13px;font-weight:700}
-.userhistory-page .history-claim a{color:#1457c9;text-decoration:underline}
-@media(max-width:640px){.userhistory-page .history-stats{grid-template-columns:1fr}}
-@media(max-width:640px){.userhistory-page .userhistory-card{padding:16px}.userhistory-page .userhistory-card-header{gap:8px}}
+.userhistory-page .history-verification {
+    margin: 20px 0 0;
+    padding: 20px 0 0;
+    border-top: 1px solid #d6e4f7;
+    color: #12284a;
+}
+
+.userhistory-page .history-verification h3 {
+    margin: 0 0 12px;
+    color: #0b2a5b;
+    font-size: 16px;
+}
+
+.userhistory-page .history-stats {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 10px;
+}
+
+.userhistory-page .history-stats>div {
+    padding: 12px;
+    border: 1px solid #d6e4f7;
+    border-radius: 10px;
+    background: white;
+    text-align: center;
+}
+
+.userhistory-page .history-stats span {
+    display: block;
+    font-size: 12px;
+    color: #5b6f8f;
+}
+
+.userhistory-page .history-stats strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 22px;
+    color: #0b2a5b;
+}
+
+.userhistory-page .history-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.userhistory-page .history-count,
+.userhistory-page .history-verdict {
+    display: inline-block;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    line-height: 1.4;
+}
+
+.userhistory-page .history-count-supported,
+.userhistory-page .history-verdict.supported {
+    color: #166534;
+    background: #eaf7ee;
+    border-color: #b7dfc2;
+}
+
+.userhistory-page .history-count-contradicted,
+.userhistory-page .history-verdict.contradicted {
+    color: #9f2432;
+    background: #fff1f2;
+    border-color: #f1c1c9;
+}
+
+.userhistory-page .history-count-unresolved,
+.userhistory-page .history-verdict.unresolved {
+    color: #854d0e;
+    background: #fff7e6;
+    border-color: #edd49a;
+}
+
+.userhistory-page .history-count.is-zero {
+    color: #5b6f8f;
+    background: #f4f6fa;
+    border-color: #d8e1ec;
+}
+
+.userhistory-page .history-note {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #5b6f8f;
+    margin: 12px 0;
+}
+
+.userhistory-page .history-verification details {
+    margin-top: 16px;
+}
+
+.userhistory-page .history-verification summary {
+    cursor: pointer;
+    color: #1457c9;
+    font-weight: 600;
+}
+
+.userhistory-page .history-verification summary:focus-visible {
+    outline: 2px solid #1457c9;
+    outline-offset: 4px;
+}
+
+.userhistory-page .history-claim {
+    background: #fff;
+    border: 1px solid #d6e4f7;
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+.userhistory-page .history-claim p {
+    margin: 8px 0;
+    line-height: 1.5;
+}
+
+.userhistory-page .history-claim-text {
+    font-weight: 600;
+}
+
+.userhistory-page .history-verdict {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.userhistory-page .history-claim a {
+    color: #1457c9;
+    text-decoration: underline;
+}
+
+@media(max-width:640px) {
+    .userhistory-page .history-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:640px) {
+    .userhistory-page .userhistory-card {
+        padding: 16px;
+    }
+
+    .userhistory-page .userhistory-card-header {
+        gap: 8px;
+    }
+}

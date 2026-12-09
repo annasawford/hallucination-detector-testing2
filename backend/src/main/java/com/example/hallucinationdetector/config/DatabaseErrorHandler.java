@@ -22,7 +22,7 @@ public class DatabaseErrorHandler {
         this.accounts = accounts;
     }
 
-    /** Keep database details in the log and offer a safe GET destination, never a repeated POST. */
+    /** Logs database failures and returns a page the user can safely retry. */
     @ExceptionHandler({ DataAccessException.class, TransactionException.class })
     public ModelAndView handleDatabaseFailure(Exception failure, HttpServletRequest request,
                                               Authentication authentication) {
@@ -48,7 +48,7 @@ public class DatabaseErrorHandler {
         return response;
     }
 
-    /** Use fixed application routes rather than accepting a return URL from user input. */
+    // Keep retry links on known application pages.
     private String returnPath(String path) {
         if (path.equals("/history") || path.startsWith("/history/")) return "/history";
         if (path.equals("/dbadmin/update") || path.startsWith("/dbadmin/update/")

@@ -18,7 +18,6 @@ import static org.mockito.Mockito.*;
 
 /** Checks input boundaries before persistence, including BCrypt's UTF-8 byte limit. */
 class AuthControllerValidationTest {
-
     private AppUserRepository users;
     private BCryptPasswordEncoder passwords;
     private AuthController controller;
@@ -26,7 +25,6 @@ class AuthControllerValidationTest {
 
     @BeforeEach
     void setup() {
-
         users = mock(AppUserRepository.class);
 
         // Use real hashing to prove boundary inputs are accepted by BCrypt itself.
@@ -44,7 +42,6 @@ class AuthControllerValidationTest {
 
     @Test
     void oversizedUsernameIsRejectedBeforeHashingOrSaving() {
-
         assertRejected(
                 "u".repeat(51),
                 "ValidPassword2026!",
@@ -53,7 +50,6 @@ class AuthControllerValidationTest {
 
     @Test
     void oversizedAsciiPasswordIsRejectedBeforeHashingOrSaving() {
-
         assertRejected(
                 "student",
                 "a".repeat(73),
@@ -62,7 +58,6 @@ class AuthControllerValidationTest {
 
     @Test
     void utf8ByteLimitIsEnforcedEvenWhenCharacterCountFitsTheForm() {
-
         // 37 characters but 74 UTF-8 bytes.
         assertRejected(
                 "student",
@@ -72,7 +67,6 @@ class AuthControllerValidationTest {
 
     @Test
     void exactUsernameAndAsciiPasswordBoundariesCanRegister() {
-
         assertAccepted(
                 "u".repeat(50),
                 "a".repeat(72));
@@ -104,7 +98,6 @@ class AuthControllerValidationTest {
 
     @Test
     void utf8PasswordAtExactly72BytesCanRegister() {
-
         assertAccepted(
                 "student",
                 "\u00e9".repeat(36));
@@ -112,7 +105,6 @@ class AuthControllerValidationTest {
 
     @Test
     void ordinaryRegistrationStillHashesAndSavesThePassword() {
-
         assertAccepted(
                 "student",
                 "ValidPassword2026!");
@@ -120,7 +112,6 @@ class AuthControllerValidationTest {
 
     private void assertRejected(
             String username, String password, String error) {
-
         assertEquals("Html/register",
                 controller.register(
                         username, password, password, model));
@@ -136,7 +127,6 @@ class AuthControllerValidationTest {
     }
 
     private void assertAccepted(String username, String password, String expectedUsername) {
-
         assertEquals("redirect:/login",
                 controller.register(
                         username, password, password, model));

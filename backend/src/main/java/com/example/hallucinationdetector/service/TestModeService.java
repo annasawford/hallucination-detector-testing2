@@ -11,11 +11,10 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-/** Offline mode: uses built-in answers and evidence so the app works without Gemini or internet. */
 
+/** Provides predefined answers and local evidence for offline demonstrations. */
 @Service
 public class TestModeService {
-
     private volatile boolean enabled;
 
     private final FactChecker factChecker = new FactChecker();
@@ -52,24 +51,20 @@ public class TestModeService {
 
     public TestModeService(
             @Value("${app.test-mode:false}") boolean enabled) {
-
         this.enabled = enabled;
     }
 
     public boolean isEnabled() {
-
         return enabled;
     }
 
     /** Changes the running mode; restarting restores the configured default. */
     public void setEnabled(boolean enabled) {
-
         this.enabled = enabled;
     }
 
     /** Supplies the exact questions offered by the predefined offline examples. */
     public List<String> getExampleQuestions() {
-
         return List.of(
             "What is Java?",
             "What is an IPv4 address?"
@@ -78,7 +73,6 @@ public class TestModeService {
 
     /** Returns a prepared answer for a matching demo question, or null for an unknown question. */
     public String generateAnswer(String question) {
-
         DemoCase demo = DEMO_CASES.get(
                 normalizeQuestion(question));
 
@@ -92,7 +86,6 @@ public class TestModeService {
     /** Calculates verdicts with the Java checker and local evidence, without any external API calls. */
     public List<VerifiedClaim> verifyClaims(
             String question, List<String> claims) {
-
         List<VerifiedClaim> results = new ArrayList<>();
 
         DemoCase demo = DEMO_CASES.get(
@@ -103,13 +96,11 @@ public class TestModeService {
         }
 
         for (String claim : claims) {
-
             VerificationResult result =
                     factChecker.verifyClaim(
                             claim, demo.evidence());
 
             String verdict = switch (result.label()) {
-
                 case FactChecker.SUPPORTED -> "Supported";
 
                 case FactChecker.CONTRADICTED -> "Contradicted";
@@ -135,7 +126,6 @@ public class TestModeService {
 
     // Allows differences in case, punctuation and spacing when looking up a demo question.
     private String normalizeQuestion(String question) {
-
         if (question == null) {
             return "";
         }

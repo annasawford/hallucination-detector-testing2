@@ -12,21 +12,19 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Checks offline examples, mode changes and verification summaries. */
 class TestModeServiceTest {
-
     private TestModeService service;
     private ClaimExtractor extractor;
 
     @BeforeEach
     void setup() {
-
         service = new TestModeService(false);
         extractor = new ClaimExtractor();
     }
 
     @Test
     void testModeCanBeEnabledAndDisabled() {
-
         assertFalse(service.isEnabled());
 
         service.setEnabled(true);
@@ -38,7 +36,6 @@ class TestModeServiceTest {
 
     @Test
     void predefinedAnswersAreAvailable() {
-
         assertNotNull(service.generateAnswer("What is Java?"));
 
         assertNotNull(service.generateAnswer(
@@ -49,7 +46,6 @@ class TestModeServiceTest {
 
     @Test
     void questionNormalizationWorks() {
-
         assertEquals(
                 service.generateAnswer("What is Java?"),
                 service.generateAnswer("  WHAT IS JAVA  "));
@@ -57,7 +53,6 @@ class TestModeServiceTest {
 
     @Test
     void unsupportedQuestionsAreRejected() {
-
         assertNull(service.generateAnswer(
                 "What is quantum computing?"));
 
@@ -68,18 +63,15 @@ class TestModeServiceTest {
 
     @Test
     void javaQuestionProducesExpectedResults() {
-
         verifyExample("What is Java?");
     }
 
     @Test
     void ipv4QuestionProducesExpectedResults() {
-
         verifyExample("What is an IPv4 address?");
     }
 
     private void verifyExample(String question) {
-
         service.setEnabled(true);
 
         String answer = service.generateAnswer(question);
@@ -122,7 +114,6 @@ class TestModeServiceTest {
                 0.0001);
 
         for (VerifiedClaim claim : results) {
-
             assertTrue(claim.getExplanation()
                     .contains("Offline test mode"));
         }

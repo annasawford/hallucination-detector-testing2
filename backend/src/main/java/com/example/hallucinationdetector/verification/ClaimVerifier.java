@@ -94,14 +94,13 @@ public class ClaimVerifier {
         return results;
     }
 
-    // Verifies claims using Wikipedia and FactChecker without Gemini.
+    /** Checks claims with the Java checker using live Wikipedia evidence. */
     public List<VerifiedClaim> verifyWithFactChecker(
             String question, List<String> claims) {
-
         List<VerifiedClaim> results = new ArrayList<>();
         Map<String, List<Passage>> searchCache = new LinkedHashMap<>();
 
-        // Retrieve Wikipedia evidence related to the original question.
+        // Keep question-level evidence available for claims that omit the topic name.
         List<Passage> questionPassages =
                 question == null || question.isBlank()
                 ? List.of()
@@ -110,32 +109,27 @@ public class ClaimVerifier {
         for (String claim : claims) {
             Map<String, String> evidenceSources = new LinkedHashMap<>();
 
-            // Retrieve evidence for the individual claim.
             addEvidence(evidenceSources,
                     searchCache.computeIfAbsent(claim, wikipedia::search));
 
-            // Include evidence from the original question.
             addEvidence(evidenceSources, questionPassages);
 
-            // Handle cases where Wikipedia returns no evidence.
             if (evidenceSources.isEmpty()) {
                 results.add(new VerifiedClaim(claim, "Insufficient evidence",
                         null, "No Wikipedia evidence was retrieved."));
                 continue;
             }
 
-            // Verify the claim using our existing FactChecker algorithm.
             VerificationResult result = factChecker.verifyClaim(
                     claim, new ArrayList<>(evidenceSources.keySet()));
 
-            // Convert FactChecker labels to the application's verdict format.
+            // Convert internal checker labels to the labels used on the results page.
             String verdict = switch (result.label()) {
                 case FactChecker.SUPPORTED -> "Supported";
                 case FactChecker.CONTRADICTED -> "Contradicted";
                 default -> "Insufficient evidence";
             };
 
-            // Retrieve the Wikipedia URL associated with the best evidence.
             String source = evidenceSources.get(result.bestSource);
 
             String explanation =
@@ -155,10 +149,8 @@ public class ClaimVerifier {
     // Splits Wikipedia passages into sentences and stores their source URLs.
     private void addEvidence(Map<String, String> evidenceSources,
             List<Passage> passages) {
-
         for (Passage passage : passages) {
             for (String sentence : passage.getText().split("(?<=[.!?])\\s+|\\R+")) {
-
                 String evidence = sentence.trim();
 
                 if (!evidence.isEmpty()) {
@@ -168,10 +160,9 @@ public class ClaimVerifier {
         }
     }
 
-    // Prefers the longest cached article-title match in the original question, excluding the first source.
+    // Prefer the most specific cached article title found in the original question.
     private Passage findTopicPassage(String question, String firstSource,
             Map<String, List<Passage>> passagesByClaim) {
-
         if (question == null || question.isBlank()) {
             return null;
         }
@@ -212,7 +203,6 @@ public class ClaimVerifier {
     // Sends the claim and passage to Gemini; an unusable reply becomes Unchecked for the caller to handle.
     private VerifiedClaim checkAgainstPassage(
             String question, String claim, Passage passage) {
-
         String prompt = """
                 Judge the claim using only the evidence below.
                 Use the original question only to clarify what the claim refers to.

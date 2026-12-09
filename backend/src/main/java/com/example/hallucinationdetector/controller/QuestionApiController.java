@@ -31,7 +31,6 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping(value = "/api/v1/questions", produces = "application/json")
 public class QuestionApiController {
-
     private static final Logger log = LoggerFactory.getLogger(QuestionApiController.class);
     private static final int MAX_QUESTION_LENGTH = 1000;
     private static final int MAX_ANSWER_LENGTH = 10000;
@@ -101,7 +100,7 @@ public class QuestionApiController {
         boolean offline = testModeService.isEnabled();
         boolean manual = request.answer() != null && !request.answer().isBlank();
 
-        // Step 1: get the answer to verify.
+        // Choose the answer source for the current mode.
         String answer;
         if (offline) {
             answer = testModeService.generateAnswer(question);
@@ -129,7 +128,6 @@ public class QuestionApiController {
                     "Answers cannot exceed " + MAX_ANSWER_LENGTH + " characters.");
         }
 
-        // Step 2: split the answer into claims.
         List<String> extracted = extractor.extractClaims(answer);
         if (extracted.isEmpty()) {
             return error(HttpStatus.UNPROCESSABLE_ENTITY,
@@ -140,7 +138,6 @@ public class QuestionApiController {
                     "Answers cannot contain more than " + MAX_CLAIMS + " claims.");
         }
 
-        // Step 3: verify the claims with the right method.
         List<VerifiedClaim> verified;
         if (offline) {
             verified = testModeService.verifyClaims(question, extracted);
@@ -155,7 +152,7 @@ public class QuestionApiController {
             }
         }
 
-        // Step 4: save, then return the new resource.
+        // Save the question even if its individual claim details cannot be stored.
         SavedQuery saved = historyService.saveQuestion(question, answer, user, verified);
         try {
             claimPersistence.saveClaims(saved, verified);
@@ -200,9 +197,12 @@ public class QuestionApiController {
                 () -> new org.springframework.security.access.AccessDeniedException("User not found"));
     }
 
-    // ---- Types used only by this API, kept in this file for simplicity ----
+    // Request, response and error types used by this API.
 
-    /** Request body for creating a question. If "answer" is given it is verified; otherwise Gemini answers. */
+    /**
+     * Request body for creating a question. If "answer" is given it is verified; otherwise Gemini
+     * answers.
+     */
     public record QuestionCreateRequest(String question, String answer) {}
 
     /** Standard JSON error body returned by the API. */
@@ -218,7 +218,6 @@ public class QuestionApiController {
     /** Turns exceptions thrown by this controller into consistent JSON error responses. */
     @RestControllerAdvice(assignableTypes = QuestionApiController.class)
     public static class ApiExceptionHandler {
-
         /** 404: the resource doesn't exist or isn't the caller's. */
         @ExceptionHandler(ResourceNotFoundException.class)
         public ResponseEntity<ApiErrorDto> notFound(ResourceNotFoundException ex) {

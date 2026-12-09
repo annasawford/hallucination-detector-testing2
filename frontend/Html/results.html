@@ -414,7 +414,7 @@ h1 {
              role="alert">
     </section>
 
-    <!-- Display the verification method used -->
+    <!-- Verification method -->
     <section class="card"
              th:if="${verificationMethod != null}">
 
@@ -497,7 +497,7 @@ h1 {
 
     </section>
 
-    <!-- Handle answers without definitive verdicts -->
+    <!-- Unresolved summary -->
     <section class="card"
              th:if="${summary == null or summary.hallucinationScore == null}">
 
@@ -614,7 +614,7 @@ h1 {
 
     </section>
 
-    <!-- Display the answer and identify its origin -->
+    <!-- Answer -->
     <section class="card">
 
         <h2 th:text="${summary == null or summary.totalClaims == 0
@@ -637,7 +637,7 @@ h1 {
 
     </section>
 
-    <!-- Individual claim verdicts and evidence -->
+    <!-- Claim verdicts and evidence -->
     <section class="card">
 
         <h2>Claim Verification &amp; Sources</h2>
@@ -689,7 +689,7 @@ h1 {
 
                 </p>
 
-                <!-- Link to Wikipedia when live evidence is available -->
+                <!-- Live evidence link -->
                 <a th:if="${testMode != true and claim.source != null
                        and (#strings.startsWith(claim.source, 'https://')
                        or #strings.startsWith(claim.source, 'http://'))}"
@@ -702,7 +702,7 @@ h1 {
 
                 </a>
 
-                <!-- Handle missing evidence sources -->
+                <!-- Missing evidence -->
                 <p th:if="${testMode != true and
                        (claim.source == null or
                        (!#strings.startsWith(claim.source, 'https://')
@@ -715,7 +715,7 @@ h1 {
 
                 </p>
 
-                <!-- Display the verification explanation -->
+                <!-- Verification explanation -->
                 <div class="explanation"
                      th:if="${claim.explanation != null
                          and !#strings.isEmpty(claim.explanation)}">

@@ -1,3 +1,4 @@
+// Expand and collapse claim evidence.
 
 function toggleEvidence(event) {
     const button = event.currentTarget;

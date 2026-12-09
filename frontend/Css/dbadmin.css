@@ -1,3 +1,4 @@
+/* Database administration */
 html:has(body.dbadmin-page) {
     background: #f1f6fd;
 }
@@ -7,10 +8,8 @@ body.dbadmin-page {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-
     background: #f1f6fd !important;
     background-image: none !important;
-
     color: #183153 !important;
     font-family: Arial, Helvetica, sans-serif !important;
 }
@@ -26,7 +25,6 @@ body.dbadmin-page .dbadmin-container {
     max-width: 1100px;
     margin: 0 auto;
     padding: 55px 25px;
-
     background: transparent !important;
     background-image: none !important;
     box-shadow: none;
@@ -46,17 +44,14 @@ body.dbadmin-page .dbadmin-eyebrow {
 
 body.dbadmin-page .dbadmin-header h1 {
     color: #16345c !important;
-
     background: none !important;
     background-image: none !important;
     -webkit-background-clip: initial !important;
     background-clip: initial !important;
     -webkit-text-fill-color: #16345c !important;
-
     font-size: clamp(30px, 4vw, 44px);
     font-weight: 750;
     line-height: 1.2;
-
     margin: 12px 0;
     text-shadow: none !important;
 }
@@ -78,29 +73,19 @@ body.dbadmin-page .dbadmin-card {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-
     width: 100%;
     min-width: 0;
     min-height: 220px;
-
     padding: 30px;
-
     background: #ffffff !important;
     background-image: none !important;
-
     color: #183153 !important;
     text-decoration: none !important;
-
     border: 1px solid #dce6f3 !important;
     border-radius: 16px;
-
-    box-shadow:
-        0 5px 20px rgba(30, 64, 110, 0.06) !important;
-
+    box-shadow: 0 5px 20px rgba(30, 64, 110, 0.06) !important;
     backdrop-filter: none !important;
-
-    transition:
-        transform 0.2s ease,
+    transition: transform 0.2s ease,
         box-shadow 0.2s ease,
         border-color 0.2s ease;
 }
@@ -108,13 +93,9 @@ body.dbadmin-page .dbadmin-card {
 body.dbadmin-page .dbadmin-card:hover,
 body.dbadmin-page .dbadmin-card:focus-visible {
     transform: translateY(-4px);
-
     background: #ffffff !important;
-
     border-color: #3b82f6 !important;
-
-    box-shadow:
-        0 12px 28px rgba(37, 99, 235, 0.12) !important;
+    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.12) !important;
 }
 
 body.dbadmin-page .dbadmin-card:focus-visible {
@@ -126,48 +107,36 @@ body.dbadmin-page .dbadmin-card-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
     width: 52px;
     height: 52px;
-
     border-radius: 12px;
-
     background: #e8f0ff !important;
     color: #2563eb !important;
-
     font-size: 28px;
     font-weight: 700;
 }
 
 body.dbadmin-page .dbadmin-card h2 {
     color: #183153 !important;
-
     background: none !important;
     background-image: none !important;
     -webkit-text-fill-color: #183153 !important;
-
     font-size: 21px;
     font-weight: 700;
-
     margin: 20px 0 10px;
 }
 
 body.dbadmin-page .dbadmin-card p {
     color: #64748b !important;
-
     font-size: 14px;
     line-height: 1.7;
-
     margin: 0 0 24px;
 }
 
 body.dbadmin-page .dbadmin-card-link {
     display: inline-block;
-
     margin-top: auto;
-
     color: #2563eb !important;
-
     font-size: 14px;
     font-weight: 700;
 }
@@ -178,17 +147,11 @@ body.dbadmin-page .dbadmin-card:hover .dbadmin-card-link {
 
 body.dbadmin-page .dbadmin-toolbar,
 body.dbadmin-page .dbadmin-actions,
-body.dbadmin-page .dbadmin-topnav,
 body.dbadmin-page .dbadmin-stats {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
     align-items: center;
-}
-
-body.dbadmin-page .dbadmin-topnav {
-    justify-content: space-between;
-    margin-bottom: 25px;
 }
 
 body.dbadmin-page .dbadmin-link {
@@ -205,78 +168,56 @@ body.dbadmin-page .dbadmin-link:hover {
 body.dbadmin-page .dbadmin-panel {
     background: #ffffff !important;
     background-image: none !important;
-
     color: #183153 !important;
-
     border: 1px solid #dce6f3 !important;
     border-radius: 16px;
-
     padding: 25px;
     margin: 20px 0;
-
-    box-shadow:
-        0 5px 20px rgba(30, 64, 110, 0.05) !important;
-
+    box-shadow: 0 5px 20px rgba(30, 64, 110, 0.05) !important;
     backdrop-filter: none !important;
 }
 
 body.dbadmin-page .dbadmin-panel h2 {
     color: #183153 !important;
-
     background: none !important;
     background-image: none !important;
     -webkit-text-fill-color: #183153 !important;
-
     font-size: 21px;
     font-weight: 700;
-
     margin: 0 0 18px;
 }
 
 body.dbadmin-page .dbadmin-label {
     display: block;
-
     color: #334155 !important;
-
     font-size: 14px;
     font-weight: 700;
-
     margin-bottom: 7px;
 }
 
 body.dbadmin-page .dbadmin-input,
-body.dbadmin-page .dbadmin-select,
-body.dbadmin-page .dbadmin-textarea {
+body.dbadmin-page .dbadmin-select {
     display: block;
-
     width: 100%;
     max-width: 100%;
-
     padding: 12px;
-
     background: #ffffff !important;
     background-image: none !important;
-
     color: #183153 !important;
-
     border: 1px solid #cbd5e1 !important;
     border-radius: 9px;
-
     font: inherit;
     font-size: 14px;
 }
 
 body.dbadmin-page .dbadmin-input:focus,
-body.dbadmin-page .dbadmin-select:focus,
-body.dbadmin-page .dbadmin-textarea:focus {
+body.dbadmin-page .dbadmin-select:focus {
     outline: 2px solid #3b82f6;
     outline-offset: 1px;
-
     border-color: #3b82f6 !important;
 }
 
-body.dbadmin-page .dbadmin-input::placeholder,
-body.dbadmin-page .dbadmin-textarea::placeholder {
+body.dbadmin-page .dbadmin-input::placeholder {
     color: #94a3b8;
 }
 
@@ -290,51 +231,35 @@ body.dbadmin-page .dbadmin-form-grid {
     gap: 16px;
 }
 
-body.dbadmin-page .dbadmin-field-full {
-    grid-column: 1 / -1;
-}
-
 body.dbadmin-page .dbadmin-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
     cursor: pointer;
-
     padding: 11px 18px;
-
     background: #2563eb !important;
     background-image: none !important;
-
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
-
     font: inherit;
     font-weight: 700;
-
     border: 1px solid #2563eb !important;
     border-radius: 9px;
-
     text-decoration: none;
-
-    transition:
-        background 0.2s ease,
+    transition: background 0.2s ease,
         transform 0.2s ease;
 }
 
 body.dbadmin-page .dbadmin-button:hover {
     background: #1d4ed8 !important;
     border-color: #1d4ed8 !important;
-
     transform: translateY(-2px);
 }
 
 body.dbadmin-page .dbadmin-button-secondary {
     background: #e8f0ff !important;
-
     color: #1d4ed8 !important;
     -webkit-text-fill-color: #1d4ed8 !important;
-
     border: 1px solid #bfdbfe !important;
 }
 
@@ -345,10 +270,8 @@ body.dbadmin-page .dbadmin-button-secondary:hover {
 
 body.dbadmin-page .dbadmin-button-danger {
     background: #dc2626 !important;
-
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
-
     border: 1px solid #dc2626 !important;
 }
 
@@ -365,9 +288,7 @@ body.dbadmin-page .dbadmin-button:disabled {
 
 body.dbadmin-page .dbadmin-table-wrap {
     width: 100%;
-
     overflow-x: auto;
-
     border: 1px solid #e2e8f0;
     border-radius: 12px;
 }
@@ -375,9 +296,7 @@ body.dbadmin-page .dbadmin-table-wrap {
 body.dbadmin-page .dbadmin-table {
     width: 100%;
     min-width: 640px;
-
     border-collapse: collapse;
-
     background: #ffffff !important;
     color: #334155 !important;
 }
@@ -385,24 +304,18 @@ body.dbadmin-page .dbadmin-table {
 body.dbadmin-page .dbadmin-table th,
 body.dbadmin-page .dbadmin-table td {
     padding: 14px;
-
     text-align: left;
     vertical-align: top;
-
     border-bottom: 1px solid #e2e8f0;
-
     overflow-wrap: anywhere;
 }
 
 body.dbadmin-page .dbadmin-table th {
     background: #eff6ff !important;
-
     color: #1e40af !important;
     -webkit-text-fill-color: #1e40af !important;
-
     font-size: 13px;
     font-weight: 700;
-
     letter-spacing: 0.03em;
 }
 
@@ -422,42 +335,21 @@ body.dbadmin-page .dbadmin-table tbody tr:last-child td {
 
 body.dbadmin-page .dbadmin-stat {
     flex: 1 1 160px;
-
     padding: 18px;
-
     background: #eff6ff !important;
     background-image: none !important;
-
     color: #334155 !important;
-
     border: 1px solid #dbeafe !important;
     border-radius: 12px;
 }
 
 body.dbadmin-page .dbadmin-stat strong {
     display: block;
-
     color: #1d4ed8 !important;
     -webkit-text-fill-color: #1d4ed8 !important;
-
     font-size: 26px;
     font-weight: 700;
-
     margin-top: 8px;
-}
-
-body.dbadmin-page .dbadmin-pill {
-    display: inline-block;
-
-    padding: 5px 11px;
-
-    border-radius: 100px;
-
-    background: #dbeafe !important;
-    color: #1d4ed8 !important;
-
-    font-size: 12px;
-    font-weight: 700;
 }
 
 body.dbadmin-page .dbadmin-muted {
@@ -467,28 +359,16 @@ body.dbadmin-page .dbadmin-muted {
 
 body.dbadmin-page .dbadmin-notice {
     padding: 13px 16px;
-
     background: #eff6ff !important;
     color: #1e40af !important;
-
     border-left: 4px solid #2563eb;
     border-radius: 8px;
 }
 
 body.dbadmin-page .dbadmin-empty {
     padding: 25px;
-
     text-align: center;
-
     color: #64748b !important;
-}
-
-body.dbadmin-page .dbadmin-error {
-    color: #dc2626 !important;
-}
-
-body.dbadmin-page .dbadmin-success {
-    color: #15803d !important;
 }
 
 body.dbadmin-page #dbadmin-feedback {
@@ -498,16 +378,12 @@ body.dbadmin-page #dbadmin-feedback {
 
 body.dbadmin-page .dbadmin-footer {
     text-align: center;
-
     margin-top: 35px;
-
     color: #64748b !important;
-
     font-size: 13px;
 }
 
 @media (max-width: 700px) {
-
     body.dbadmin-page .dbadmin-container {
         padding: 30px 16px;
     }
@@ -529,17 +405,12 @@ body.dbadmin-page .dbadmin-footer {
         padding: 16px;
     }
 
-    body.dbadmin-page .dbadmin-topnav {
-        align-items: flex-start;
-    }
-
     body.dbadmin-page .dbadmin-header h1 {
         font-size: 30px;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
     body.dbadmin-page .dbadmin-card,
     body.dbadmin-page .dbadmin-button {
         transition: none;
@@ -556,11 +427,9 @@ body.dbadmin-page .dbadmin-search {
     align-items: flex-end;
     flex-wrap: wrap;
     gap: 12px;
-
     margin-top: 18px;
     margin-bottom: 18px;
     padding: 16px;
-
     background: #f7fbff;
     border: 1px solid #d6e4f7;
     border-radius: 12px;
@@ -574,10 +443,8 @@ body.dbadmin-page .dbadmin-search label {
 #dbadmin-search {
     width: 100%;
     box-sizing: border-box;
-
     padding: 12px 14px;
     font-size: 14px;
-
     background: #ffffff;
     border: 1px solid #c6daf4;
     border-radius: 8px;
@@ -603,11 +470,9 @@ body.dbadmin-page .dbadmin-search label {
 #dbadmin-no-results {
     padding: 18px;
     margin: 12px 0;
-
     background: #fff8e5;
     border: 1px solid #e5cf91;
     border-radius: 10px;
-
     color: #856404;
     text-align: center;
 }
@@ -617,7 +482,6 @@ body.dbadmin-page .dbadmin-search label {
 }
 
 @media (max-width: 640px) {
-
     body.dbadmin-page .dbadmin-search {
         flex-direction: column;
         align-items: stretch;

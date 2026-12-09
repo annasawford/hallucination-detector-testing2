@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** Loads the small, reviewed evaluation pack from disk. Never retrieves live evidence. */
+/** Loads and validates the reviewed FEVER sample and its saved reference evidence. */
 @Component
 public class FeverDatasetLoader {
     private static final Set<String> LABELS = Set.of("SUPPORTS", "REFUTES", "NOT ENOUGH INFO");
@@ -128,7 +128,7 @@ public class FeverDatasetLoader {
         return value.asText();
     }
 
-    /** Ignore Windows versus Unix line endings while checking every other byte unchanged. */
+    // Normalize line endings so a Windows checkout has the same checksum.
     private static String sha256(byte[] data) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -146,7 +146,7 @@ public class FeverDatasetLoader {
         if (!condition) throw new IOException(message);
     }
 
-    /** Immutable data separates grading metadata from the evidence passed to the checker. */
+    /** Source text and provenance passed along with each reviewed sample. */
     public record Reference(String text, String title, String url) { }
     public record Case(long id, String claim, String expected, boolean eligible,
                        String reviewStatus, String reviewNote, List<Reference> references) { }

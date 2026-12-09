@@ -14,9 +14,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-// Tests database consistency without requiring PostgreSQL or Gemini.
+/** Checks record edits and score updates with mocked repositories. */
 class DatabaseRecordServiceTest {
-
     private SavedQueryRepository queries;
     private ClaimResultRepository claims;
     private DatabaseRecordService service;
@@ -25,7 +24,6 @@ class DatabaseRecordServiceTest {
     // Creates simulated database records before each test.
     @BeforeEach
     void setup() {
-
         queries = mock(SavedQueryRepository.class);
         claims = mock(ClaimResultRepository.class);
 
@@ -48,10 +46,8 @@ class DatabaseRecordServiceTest {
                 .thenReturn(Optional.of(query));
     }
 
-    // Tests whether editing an answer clears outdated verification.
     @Test
     void changedAnswerClearsOldClaimsAndSummary() {
-
         assertTrue(service.updateSavedQuery(
                 1L, "Original question", "Edited answer"));
 
@@ -64,10 +60,8 @@ class DatabaseRecordServiceTest {
         verify(queries).saveAndFlush(query);
     }
 
-    // Tests whether editing a question clears outdated verification.
     @Test
     void changedQuestionAlsoInvalidatesVerification() {
-
         assertTrue(service.updateSavedQuery(
                 1L, "Different question", "Original answer"));
 
@@ -76,10 +70,8 @@ class DatabaseRecordServiceTest {
         assertNoScores();
     }
 
-    // Tests whether unchanged content preserves existing results.
     @Test
     void unchangedContentPreservesResults() {
-
         assertFalse(service.updateSavedQuery(
                 1L, "Original question", "Original answer"));
 
@@ -90,10 +82,8 @@ class DatabaseRecordServiceTest {
                 query.getHallucinationScore().doubleValue());
     }
 
-    // Tests whether changing a verdict recalculates saved scores.
     @Test
     void editedVerdictRecalculatesScores() {
-
         ClaimResult first = new ClaimResult(
                 query, "First", "Supported", "source", "reason");
 
@@ -133,10 +123,8 @@ class DatabaseRecordServiceTest {
                 0.0001);
     }
 
-    // Tests whether deleting the final claim clears saved scores.
     @Test
     void deletingLastClaimClearsLegacyFallbackCounts() {
-
         ClaimResult claim = new ClaimResult(
                 query, "Claim", "Supported", null, null);
 
@@ -153,10 +141,8 @@ class DatabaseRecordServiceTest {
         assertNoScores();
     }
 
-    // Tests whether invalid verdicts are rejected.
     @Test
     void invalidVerdictRejectedWithoutSaving() {
-
         ClaimResult claim = new ClaimResult(
                 query, "Claim", "Supported", null, null);
 
@@ -176,7 +162,6 @@ class DatabaseRecordServiceTest {
 
     // Confirms that all previous verification statistics are cleared.
     private void assertNoScores() {
-
         assertEquals(
                 0, query.getSupportedClaims().intValue());
 

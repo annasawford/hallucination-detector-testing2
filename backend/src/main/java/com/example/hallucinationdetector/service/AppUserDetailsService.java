@@ -4,10 +4,10 @@ import com.example.hallucinationdetector.model.AppUser;
 import com.example.hallucinationdetector.repository.AppUserRepository;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.stereotype.Service;
+
 /** Looks up a user in the database when someone logs in. */
 @Service
 public class AppUserDetailsService implements UserDetailsService {
-
     private final AppUserRepository repository;
 
     public AppUserDetailsService(AppUserRepository repository) {

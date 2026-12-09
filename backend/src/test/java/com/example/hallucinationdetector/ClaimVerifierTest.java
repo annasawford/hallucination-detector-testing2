@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/** Checks Wikipedia evidence handling and Java verification results. */
 class ClaimVerifierTest {
-
     private WikipediaClient wikipedia;
     private LLMClient llm;
     private ClaimVerifier verifier;
@@ -25,7 +25,6 @@ class ClaimVerifierTest {
 
     @BeforeEach
     void setup() {
-
         wikipedia = mock(WikipediaClient.class);
         llm = mock(LLMClient.class);
 
@@ -35,10 +34,8 @@ class ClaimVerifierTest {
                 .thenReturn(List.of());
     }
 
-    // Tests whether matching Wikipedia evidence supports a claim.
     @Test
     void matchingEvidenceSupportsClaim() {
-
         String claim =
                 "Java was first released in 1995.";
 
@@ -63,10 +60,8 @@ class ClaimVerifierTest {
         verifyNoInteractions(llm);
     }
 
-    // Tests numerical contradictions using Wikipedia evidence.
     @Test
     void conflictingNumbersContradictClaim() {
-
         String claim =
                 "Java was first released in 2010.";
 
@@ -86,10 +81,8 @@ class ClaimVerifierTest {
         verifyNoInteractions(llm);
     }
 
-    // Tests whether unrelated evidence produces an unresolved verdict.
     @Test
     void unrelatedEvidenceIsInsufficient() {
-
         String claim =
                 "Java runs on every computer in the world.";
 
@@ -109,10 +102,8 @@ class ClaimVerifierTest {
         verifyNoInteractions(llm);
     }
 
-    // Tests behavior when Wikipedia returns no evidence.
     @Test
     void missingEvidenceIsHandled() {
-
         List<VerifiedClaim> results =
                 verifier.verifyWithFactChecker(
                         "What is Java?",
@@ -126,10 +117,8 @@ class ClaimVerifierTest {
         verifyNoInteractions(llm);
     }
 
-    // Tests whether duplicate claims reuse cached Wikipedia results.
     @Test
     void duplicateClaimsReuseWikipediaSearch() {
-
         String claim =
                 "Java was first released in 1995.";
 

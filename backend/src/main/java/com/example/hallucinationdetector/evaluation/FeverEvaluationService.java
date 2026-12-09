@@ -10,7 +10,7 @@ import com.example.hallucinationdetector.evaluation.FeverDatasetLoader.Case;
 import com.example.hallucinationdetector.evaluation.FeverDatasetLoader.Dataset;
 import com.example.hallucinationdetector.evaluation.FeverDatasetLoader.Reference;
 
-/** Runs a reproducible diagnostic of the existing Java checker, without any API calls. */
+/** Compares the Java checker's predictions with the reviewed FEVER sample labels. */
 @Service
 public class FeverEvaluationService {
     private final FeverDatasetLoader loader;
@@ -33,7 +33,8 @@ public class FeverEvaluationService {
                 results.add(new Result(row, "Not evaluated", false, ""));
                 continue;
             }
-            // Gold labels and review notes are deliberately excluded from verification inputs.
+
+            // Expected labels and review notes are for scoring, not for checking the claim.
             var prediction = checker.verifyClaim(row.claim(),
                     row.references().stream().map(Reference::text).toList());
             String predicted = switch (prediction.label()) {
@@ -61,6 +62,7 @@ public class FeverEvaluationService {
             return results.stream().filter(r -> r.sample().eligible()
                     && r.predicted().equals("NOT ENOUGH INFO")).count();
         }
+
         /** Correct / eligible cases * 100; unresolved predictions remain in the scored total. */
         public double accuracy() { return evaluated() == 0 ? 0 : 100.0 * correct() / evaluated(); }
     }

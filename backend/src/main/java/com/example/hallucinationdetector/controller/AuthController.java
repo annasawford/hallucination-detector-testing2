@@ -21,10 +21,10 @@ import com.example.hallucinationdetector.repository.AppUserRepository;
 import com.example.hallucinationdetector.repository.SavedQueryRepository;
 import com.example.hallucinationdetector.repository.ClaimResultRepository;
 import com.example.hallucinationdetector.evaluation.FeverEvaluationService;
-/** Handles the login page, the register page and the Admin and Database Admin home pages. */
-@Controller 
-public class AuthController {
 
+/** Handles the login page, the register page and the Admin and Database Admin home pages. */
+@Controller
+public class AuthController {
     private static final Logger log =
             LoggerFactory.getLogger(AuthController.class);
 
@@ -43,7 +43,6 @@ public class AuthController {
             ClaimResultRepository claimResultRepository,
             PasswordEncoder passwordEncoder,
             FeverEvaluationService feverEvaluationService) {
-
         this.repository = repository;
         this.savedQueryRepository = savedQueryRepository;
         this.claimResultRepository = claimResultRepository;
@@ -72,7 +71,6 @@ public class AuthController {
     /** Loads live database totals and the local FEVER diagnostic for the admin dashboard. */
     @GetMapping("/admin")
     public String showAdmin(Model model) {
-
         // Real database statistics
         model.addAttribute("totalUsers", repository.count());
 
@@ -117,14 +115,11 @@ public class AuthController {
 
         // Run FEVER evaluation and display results on the dashboard.
         try {
-
             FeverEvaluationService.Report report =
                     feverEvaluationService.evaluate();
 
             model.addAttribute("dashboardFeverReport", report);
-
         } catch (IOException ex) {
-
             // Keep the dashboard available if FEVER data cannot be loaded.
             log.warn("Unable to load FEVER evaluation results", ex);
 
@@ -142,7 +137,6 @@ public class AuthController {
                            @RequestParam String password,
                            @RequestParam String confirmPassword,
                            Model model) {
-
         username = username.trim();
 
         if (username.isBlank()) {

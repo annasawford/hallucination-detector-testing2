@@ -1,4 +1,9 @@
-.admin-workspace, .admin-workspace * { box-sizing: border-box; }
+/* Shared sidebar */
+.admin-workspace,
+.admin-workspace * {
+    box-sizing: border-box;
+}
+
 body.admin-workspace {
     display: flex;
     min-height: 100vh;
@@ -7,7 +12,13 @@ body.admin-workspace {
     color: #12284a;
     background: linear-gradient(135deg, #eaf4ff, #cfe4ff 60%, #e6f1ff);
 }
-.admin-workspace > main { flex: 1; min-width: 0; padding: 28px 34px; }
+
+.admin-workspace > main {
+    flex: 1;
+    min-width: 0;
+    padding: 28px 34px;
+}
+
 .admin-sidebar {
     position: sticky;
     top: 0;
@@ -24,7 +35,13 @@ body.admin-workspace {
     background: linear-gradient(180deg, #0b2a5b, #08224b);
     color: white;
 }
-.admin-sidebar-brand { padding: 0 10px 22px; font-size: 18px; font-weight: 700; }
+
+.admin-sidebar-brand {
+    padding: 0 10px 22px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
 .admin-sidebar-section {
     margin: 22px 12px 10px;
     color: #91b7eb;
@@ -33,6 +50,7 @@ body.admin-workspace {
     letter-spacing: 1.2px;
     text-transform: uppercase;
 }
+
 .admin-sidebar nav a {
     display: block;
     margin-bottom: 6px;
@@ -44,8 +62,18 @@ body.admin-workspace {
     text-decoration: none;
     transition: background 0.2s ease;
 }
-.admin-sidebar nav a:hover, .admin-sidebar button:hover { background: rgba(255, 255, 255, 0.12); }
-.admin-sidebar nav a[aria-current="page"] { background: #2f86f6; color: white; font-weight: 600; }
+
+.admin-sidebar nav a:hover,
+.admin-sidebar button:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.admin-sidebar nav a[aria-current="page"] {
+    background: #2f86f6;
+    color: white;
+    font-weight: 600;
+}
+
 .admin-sidebar-account {
     margin-top: auto;
     padding: 14px 10px;
@@ -53,7 +81,14 @@ body.admin-workspace {
     color: #cfe0ff;
     font-size: 13px;
 }
-.admin-sidebar-account strong { display: block; overflow-wrap: anywhere; color: white; font-size: 14px; }
+
+.admin-sidebar-account strong {
+    display: block;
+    overflow-wrap: anywhere;
+    color: white;
+    font-size: 14px;
+}
+
 .admin-sidebar button {
     margin-top: 10px;
     padding: 8px 12px;
@@ -65,9 +100,24 @@ body.admin-workspace {
     font-weight: 600;
     cursor: pointer;
 }
-.admin-sidebar :is(a, button):focus-visible { outline: 2px solid white; outline-offset: 2px; }
+
+.admin-sidebar :is(a, button):focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+
 @media (max-width: 720px) {
-    body.admin-workspace { flex-direction: column; }
-    .admin-sidebar { position: static; flex: none; height: auto; }
-    .admin-workspace > main { padding: 20px 16px; }
+    body.admin-workspace {
+        flex-direction: column;
+    }
+
+    .admin-sidebar {
+        position: static;
+        flex: none;
+        height: auto;
+    }
+
+    .admin-workspace > main {
+        padding: 20px 16px;
+    }
 }

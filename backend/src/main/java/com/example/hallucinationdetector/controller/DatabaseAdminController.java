@@ -23,11 +23,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-/** Pages for the Database Admin to view, edit and delete users, questions and claim results. */
 
+/** Pages for the Database Admin to view, edit and delete users, questions and claim results. */
 @Controller
 public class DatabaseAdminController {
-
     private final SavedQueryRepository savedQueryRepository;
     private final AppUserRepository appUserRepository;
     private final ClaimResultRepository claimResultRepository;
@@ -38,7 +37,6 @@ public class DatabaseAdminController {
             AppUserRepository appUserRepository,
             ClaimResultRepository claimResultRepository,
             DatabaseRecordService databaseRecords) {
-
         this.savedQueryRepository = savedQueryRepository;
         this.appUserRepository = appUserRepository;
         this.claimResultRepository = claimResultRepository;
@@ -50,11 +48,9 @@ public class DatabaseAdminController {
     public String viewDatabase(
             @RequestParam(defaultValue = "saved_query") String table,
             Model model) {
-
         if (!table.equals("saved_query")
                 && !table.equals("app_user")
                 && !table.equals("claim_result")) {
-
             table = "saved_query";
 
             model.addAttribute("notice",
@@ -68,10 +64,8 @@ public class DatabaseAdminController {
 
         if (table.equals("app_user")) {
             model.addAttribute("users", getAllUserRecords());
-
         } else if (table.equals("claim_result")) {
             model.addAttribute("claims", getAllClaimRecords());
-
         } else {
             model.addAttribute("queries", getAllDatabaseRecords());
         }
@@ -81,21 +75,18 @@ public class DatabaseAdminController {
 
     /** Returns saved questions newest first for the database pages. */
     public List<SavedQuery> getAllDatabaseRecords() {
-
         return savedQueryRepository.findAll(
                 Sort.by(Sort.Direction.DESC, "createdAt"));
     }
 
     /** Returns accounts in ID order for the administrator's record selector. */
     public List<AppUser> getAllUserRecords() {
-
         return appUserRepository.findAll(
                 Sort.by(Sort.Direction.ASC, "id"));
     }
 
     /** Returns the newest claim records first. */
     public List<ClaimResult> getAllClaimRecords() {
-
         return claimResultRepository.findAll(
                 Sort.by(Sort.Direction.DESC, "id"));
     }
@@ -105,7 +96,6 @@ public class DatabaseAdminController {
     public String updateDatabase(
             @RequestParam(defaultValue = "saved_query") String table,
             Model model) {
-
         model.addAttribute("queries", getAllDatabaseRecords());
         model.addAttribute("users", getAllUserRecords());
         model.addAttribute("claims", getAllClaimRecords());
@@ -121,9 +111,7 @@ public class DatabaseAdminController {
             @RequestParam String question,
             @RequestParam(required = false) String answer,
             RedirectAttributes redirectAttributes) {
-
         try {
-
             boolean changed = databaseRecords.updateSavedQuery(
                     id, question, answer);
 
@@ -131,14 +119,10 @@ public class DatabaseAdminController {
                     redirectAttributes, changed
                     ? "Saved query updated. Previous claim results and scores were cleared; submit the question again to verify it."
                     : "No changes made. Existing verification results were preserved.");
-
         } catch (IllegalArgumentException ex) {
-
             return redirectWithError(
                     redirectAttributes, ex.getMessage());
-
         } catch (DataAccessException | TransactionException ex) {
-
             return redirectWithError(
                     redirectAttributes,
                     "Unable to update saved query. No changes committed.");
@@ -154,23 +138,17 @@ public class DatabaseAdminController {
             @RequestParam(required = false) String evidenceSource,
             @RequestParam(required = false) String explanation,
             RedirectAttributes redirectAttributes) {
-
         try {
-
             databaseRecords.updateClaimResult(
                     id, claimText, verdict, evidenceSource, explanation);
 
             redirectAttributes.addFlashAttribute(
                     "success",
                     "Claim result saved. Changed verdicts are reflected in the saved scores.");
-
         } catch (IllegalArgumentException ex) {
-
             redirectAttributes.addFlashAttribute(
                     "error", ex.getMessage());
-
         } catch (DataAccessException | TransactionException ex) {
-
             redirectAttributes.addFlashAttribute(
                     "error",
                     "Unable to update claim result. No changes committed.");
@@ -184,22 +162,16 @@ public class DatabaseAdminController {
     public String deleteClaimResult(
             @PathVariable Long id,
             RedirectAttributes redirectAttributes) {
-
         try {
-
             databaseRecords.deleteClaimResult(id);
 
             redirectAttributes.addFlashAttribute(
                     "success",
                     "Claim result deleted. Saved scores recalculated.");
-
         } catch (IllegalArgumentException ex) {
-
             redirectAttributes.addFlashAttribute(
                     "error", ex.getMessage());
-
         } catch (DataAccessException | TransactionException ex) {
-
             redirectAttributes.addFlashAttribute(
                     "error",
                     "Unable to delete claim result. No changes committed.");
@@ -214,9 +186,7 @@ public class DatabaseAdminController {
     public String deleteSavedQuery(
             @PathVariable Long id,
             RedirectAttributes redirectAttributes) {
-
         if (!savedQueryRepository.existsById(id)) {
-
             return redirectWithError(
                     redirectAttributes, "Saved query not found.");
         }
@@ -236,17 +206,14 @@ public class DatabaseAdminController {
             @RequestParam String role,
             Principal principal,
             RedirectAttributes redirectAttributes) {
-
         AppUser user = appUserRepository.findById(id).orElse(null);
 
         if (user == null) {
-
             return redirectWithError(
                     redirectAttributes, "User not found.");
         }
 
         if (username == null || username.isBlank()) {
-
             return redirectWithError(
                     redirectAttributes, "Username cannot be empty.");
         }
@@ -254,22 +221,18 @@ public class DatabaseAdminController {
         username = username.trim();
 
         if (!isValidRole(role)) {
-
             return redirectWithError(
                     redirectAttributes, "Invalid account role.");
         }
 
         if (principal == null) {
-
             return redirectWithError(
                     redirectAttributes, "Authentication required.");
         }
 
         if (user.getUsername().equals(principal.getName())) {
-
             if (!username.equals(user.getUsername())
                     || !role.equals(user.getRole())) {
-
                 return redirectWithError(
                         redirectAttributes,
                         "You cannot change your own username or role.");
@@ -279,7 +242,6 @@ public class DatabaseAdminController {
         if (user.getRole().equals("DB_ADMIN")
                 && !role.equals("DB_ADMIN")
                 && appUserRepository.countByRole("DB_ADMIN") <= 1) {
-
             return redirectWithError(
                     redirectAttributes,
                     "Cannot remove the last database administrator.");
@@ -291,7 +253,6 @@ public class DatabaseAdminController {
                 .isPresent();
 
         if (usernameTaken) {
-
             return redirectWithError(
                     redirectAttributes, "Username already exists.");
         }
@@ -300,11 +261,8 @@ public class DatabaseAdminController {
         user.setRole(role);
 
         try {
-
             appUserRepository.saveAndFlush(user);
-
         } catch (DataIntegrityViolationException exception) {
-
             return redirectWithError(
                     redirectAttributes,
                     "Unable to update user. Username may already exist.");
@@ -320,23 +278,19 @@ public class DatabaseAdminController {
             @PathVariable Long id,
             Principal principal,
             RedirectAttributes redirectAttributes) {
-
         AppUser user = appUserRepository.findById(id).orElse(null);
 
         if (user == null) {
-
             return redirectWithError(
                     redirectAttributes, "User not found.");
         }
 
         if (principal == null) {
-
             return redirectWithError(
                     redirectAttributes, "Authentication required.");
         }
 
         if (user.getUsername().equals(principal.getName())) {
-
             return redirectWithError(
                     redirectAttributes,
                     "You cannot delete your own account.");
@@ -344,19 +298,15 @@ public class DatabaseAdminController {
 
         if (user.getRole().equals("DB_ADMIN")
                 && appUserRepository.countByRole("DB_ADMIN") <= 1) {
-
             return redirectWithError(
                     redirectAttributes,
                     "Cannot delete the last database administrator.");
         }
 
         try {
-
             appUserRepository.delete(user);
             appUserRepository.flush();
-
         } catch (DataIntegrityViolationException exception) {
-
             return redirectWithError(
                     redirectAttributes,
                     "Unable to delete user because related records exist.");
@@ -368,7 +318,6 @@ public class DatabaseAdminController {
 
     // Only these stored role names are recognized by the application's security rules.
     private boolean isValidRole(String role) {
-
         return "USER".equals(role)
                 || "ADMIN".equals(role)
                 || "DB_ADMIN".equals(role);
@@ -378,7 +327,6 @@ public class DatabaseAdminController {
     private String redirectWithError(
             RedirectAttributes redirectAttributes,
             String message) {
-
         redirectAttributes.addFlashAttribute("error", message);
 
         return "redirect:/dbadmin/update";
@@ -388,7 +336,6 @@ public class DatabaseAdminController {
     private String redirectWithSuccess(
             RedirectAttributes redirectAttributes,
             String message) {
-
         redirectAttributes.addFlashAttribute("success", message);
 
         return "redirect:/dbadmin/update";

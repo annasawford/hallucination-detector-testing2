@@ -13,10 +13,10 @@ import org.springframework.stereotype.Service;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-/** Sends questions to Google Gemini. If something goes wrong it returns a message starting with "Error:" instead of crashing. */
+
+/** Sends Gemini requests and returns an Error: message when a request fails. */
 @Service
 public class LLMClient {
-
     private final ApiKeyService apiKeyService;
 
     public LLMClient(ApiKeyService apiKeyService) {
@@ -113,19 +113,19 @@ public class LLMClient {
             }
 
             return content;
-
         } catch (Exception e) {
             return "Error: could not reach the AI model ("
                     + e.getClass().getSimpleName() + ").";
         }
     }
 
-/** Returns the configured model name shown on the admin page. */
-public String getActiveModel() {
-    return model;
-}
+    /** Returns the model name shown on the admin page. */
+    public String getActiveModel() {
+        return model;
+    }
 
-/** Reports key availability without exposing the key itself. */
-public boolean isApiKeyConfigured() {
-    return !resolveKey().isEmpty();
-}}
+    /** Reports whether a key is present without returning its value. */
+    public boolean isApiKeyConfigured() {
+        return !resolveKey().isEmpty();
+    }
+}

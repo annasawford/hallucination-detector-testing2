@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-/** Checks the limited negation guard without requiring a natural-language parser. */
+/** Checks negation and contractions in the word-overlap checker. */
 class FactCheckerNegationTest {
     private final FactChecker checker = new FactChecker();
 

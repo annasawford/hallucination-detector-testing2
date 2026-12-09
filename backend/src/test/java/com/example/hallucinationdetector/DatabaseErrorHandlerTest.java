@@ -50,7 +50,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** Exercises real exception resolution, templates and security with controlled storage failures. */
+/** Checks error pages and permissions when database operations fail. */
 @SpringBootTest(classes = DatabaseErrorHandlerTest.PageConfiguration.class, properties = {
         "spring.autoconfigure.exclude=org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration,"
                 + "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration" })

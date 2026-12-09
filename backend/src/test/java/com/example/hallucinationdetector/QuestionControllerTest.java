@@ -24,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class QuestionControllerTest {
-
     private LLMClient llm;
     private ClaimVerifier verifier;
     private AppUserRepository users;
@@ -43,7 +42,6 @@ class QuestionControllerTest {
 
     @BeforeEach
     void setup() {
-
         llm = mock(LLMClient.class);
         verifier = mock(ClaimVerifier.class);
         users = mock(AppUserRepository.class);
@@ -79,10 +77,8 @@ class QuestionControllerTest {
                 testMode);
     }
 
-    // Tests whether Manual Mode verifies and saves a submitted answer.
     @Test
     void manualModeUsesFactChecker() {
-
         List<VerifiedClaim> claims = supportedClaims();
 
         when(verifier.verifyWithFactChecker(
@@ -119,10 +115,8 @@ class QuestionControllerTest {
                 QUESTION, ANSWER, user, claims);
     }
 
-    // Tests whether normal Generate Mode still uses Gemini.
     @Test
     void generateModeUsesGemini() {
-
         when(llm.askLLM(anyString()))
                 .thenReturn(ANSWER);
 
@@ -147,10 +141,8 @@ class QuestionControllerTest {
                 .verifyWithFactChecker(anyString(), anyList());
     }
 
-    // Tests automatic switching to Manual Mode when Gemini fails.
     @Test
     void geminiFailureSwitchesToManualMode() {
-
         when(llm.askLLM(anyString()))
                 .thenReturn("Error: Gemini is unavailable.");
 
@@ -171,10 +163,8 @@ class QuestionControllerTest {
         verifyNoInteractions(history);
     }
 
-    // Tests FactChecker fallback if Gemini fails during verification.
     @Test
     void failedGeminiVerificationUsesFactChecker() {
-
         when(llm.askLLM(anyString()))
                 .thenReturn(ANSWER);
 
@@ -212,10 +202,8 @@ class QuestionControllerTest {
                 eq(user), anyList());
     }
 
-    // Tests whether empty manual answers are rejected.
     @Test
     void emptyManualAnswerIsRejected() {
-
         String page = controller.submit(
                 QUESTION, "manual", "",
                 model, authentication);
@@ -230,10 +218,8 @@ class QuestionControllerTest {
         verifyNoInteractions(history);
     }
 
-    // Tests whether oversized manual answers are rejected.
     @Test
     void oversizedManualAnswerIsRejected() {
-
         String oversizedAnswer =
                 "a".repeat(10001);
 
@@ -251,10 +237,8 @@ class QuestionControllerTest {
         verifyNoInteractions(history);
     }
 
-    // Tests whether the original Offline Test Mode still works.
     @Test
     void offlineTestModeStillWorks() {
-
         testMode.setEnabled(true);
 
         String page = controller.submit(
@@ -289,7 +273,6 @@ class QuestionControllerTest {
 
     // Creates sample verification results for controller testing.
     private List<VerifiedClaim> supportedClaims() {
-
         return List.of(new VerifiedClaim(
                 ANSWER,
                 "Supported",

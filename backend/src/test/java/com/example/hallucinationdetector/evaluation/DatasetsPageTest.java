@@ -25,7 +25,7 @@ import com.example.hallucinationdetector.config.SecurityConfig;
 import com.example.hallucinationdetector.controller.DatasetsController;
 import com.example.hallucinationdetector.verification.WikipediaClient;
 
-/** Uses the real template and security filters, rather than mocking the page rendering. */
+/** Checks the datasets page with Thymeleaf and Spring Security. */
 @SpringBootTest(classes = DatasetsPageTest.PageConfiguration.class, properties = {
         "spring.autoconfigure.exclude=org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration,"
                 + "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration" })

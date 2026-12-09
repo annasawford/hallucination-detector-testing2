@@ -1,3 +1,4 @@
+// Registration validation and password visibility.
 const registerForm = document.getElementById("register-form");
 const usernameInput = document.getElementById("username");
 const passwordInput = document.getElementById("password");

@@ -1,94 +1,35 @@
-
+/* Login layout */
 body.auth-page.login-page {
     margin: 0;
     min-height: 100vh;
-    padding: 8px;
-    display: flex;
-    align-items: stretch;
-    justify-content: center;
     font-family: "Segoe UI", Arial, sans-serif;
     color: #092766;
-    background:
-        radial-gradient(circle at 10% 15%, #dff6ff, transparent 45%),
-        radial-gradient(circle at 90% 80%, #7bcfff, transparent 45%),
-        linear-gradient(135deg, #eaf9ff, #9cddff);
 }
 
 .login-page .login-shell {
-    width: min(1120px, 100%);
-    min-height: 620px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    overflow: hidden;
-    border-radius: 28px;
-    border: 5px solid white;
     background: #e8f7ff;
     box-shadow: 0 12px 32px rgba(15, 89, 160, .12);
 }
 
-/* Robot side */
-
 .login-page .robot-panel {
-    position: relative;
-    overflow: hidden;
     background: linear-gradient(145deg, #00b6f7, #c1edff);
 }
 
 .login-page .robot-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
     display: block;
-}
-
-/* Form side */
-
-.login-page .login-panel {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 45px 42px;
-    background:
-        radial-gradient(circle at 95% 5%, #a5e0ff, transparent 48%),
-        linear-gradient(145deg, #f7fcff, #d4efff);
-}
-
-.login-page .login-content {
-    width: 100%;
-    max-width: 410px;
-    text-align: center;
 }
 
 .login-page .brand-icon {
     font-size: 48px;
-    color: #087bdb;
     margin-bottom: 8px;
 }
 
-.login-page h1 {
-    margin: 0;
-    font-size: clamp(30px, 3vw, 42px);
-    font-weight: 800;
-    color: #092766;
-    letter-spacing: -1px;
-}
-
-.login-page h2 {
-    margin: 8px 0 12px;
-    font-size: 20px;
-    font-weight: 750;
-    color: #123b81;
-}
-
 .login-page .form-group {
-    margin-bottom: 18px;
     text-align: left;
 }
 
 .login-page .form-group label {
     display: block;
-    margin-bottom: 7px;
     color: #153c77;
     font-size: 13px;
     font-weight: 700;
@@ -102,11 +43,8 @@ body.auth-page.login-page {
 
 .login-page .input-wrapper input {
     width: 100%;
-    height: 52px;
     padding: 12px 16px;
     border: 1.5px solid #9ed5ff;
-    border-radius: 10px;
-    background: rgba(255,255,255,.88);
     color: #092766;
     font-size: 15px;
     box-sizing: border-box;
@@ -141,15 +79,11 @@ body.auth-page.login-page {
 
 .login-page .login-submit {
     width: 100%;
-    margin-top: 15px;
-    padding: 15px;
     border: none;
-    border-radius: 10px;
     color: white;
     font-size: 17px;
     font-weight: 700;
     cursor: pointer;
-    background: #2879df;
     transition: background-color .2s;
 }
 
@@ -158,7 +92,6 @@ body.auth-page.login-page {
 }
 
 .login-page .register-link {
-    margin-top: 22px;
     color: #37577d;
     font-size: 14px;
 }
@@ -195,63 +128,7 @@ body.auth-page.login-page {
     }
 }
 
-.login-page .login-panel {
-    padding: 30px 40px;
-}
-
-.login-page .form-group {
-    margin-bottom: 13px;
-}
-
-.login-page .input-wrapper input {
-    height: 48px;
-}
-
-.login-page .login-submit {
-    margin-top: 12px;
-}
-/* Original reference: logo and title alignment */
-
-.login-page .login-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    max-width: 410px;
-    text-align: center;
-}
-
-.login-page .brand-icon {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 60px;
-    height: 60px;
-    margin: 0 auto 3px;
-    color: #0866ce;
-}
-
-.login-page h1 {
-    margin: 0;
-    color: #092766;
-    background: none;
-    -webkit-text-fill-color: #092766;
-    font-size: clamp(30px, 3vw, 40px);
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -1px;
-}
-
-.login-page h2 {
-    margin: 5px 0 7px;
-    color: #092766;
-    font-size: 19px;
-    font-weight: 750;
-    line-height: 1.2;
-}
-
 .login-page #login-form {
-    width: 100%;
     margin-top: 24px;
 }
 
@@ -259,43 +136,21 @@ body.auth-page.login-page {
     align-self: center;
 }
 
-
-/* ===== Login portal final layout refinements ===== */
-
 body.auth-page.login-page {
-    background:
-        radial-gradient(ellipse at 12% 12%, #f0fbff 0%, transparent 50%),
+    background: radial-gradient(ellipse at 12% 12%, #f0fbff 0%, transparent 50%),
         linear-gradient(125deg, #e0f6ff, #8ed7ff);
 }
 
 .login-page .login-shell {
     position: relative;
-    width: min(1200px, 100%);
-    min-height: 580px;
-    grid-template-columns: 50% 50%;
     border: 5px solid white;
-    border-radius: 25px;
-    overflow: hidden;
     isolation: isolate;
 }
 
-/* Robot image and curved divider */
-
 .login-page .robot-panel {
-    position: relative;
     z-index: 1;
-    overflow: visible;
-    min-height: 580px;
 }
 
-.login-page .robot-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 51% center;
-}
-
-/* Soft curved edge that sweeps into robot artwork */
 .login-page .robot-panel::after {
     content: "";
     position: absolute;
@@ -309,35 +164,18 @@ body.auth-page.login-page {
     pointer-events: none;
 }
 
-/* Login form panel */
-
 .login-page .login-panel {
     position: relative;
     z-index: 3;
-    padding: 30px 46px;
-    background:
-        radial-gradient(circle at 95% 5%, #b6e6ff, transparent 45%),
+    background: radial-gradient(circle at 95% 5%, #b6e6ff, transparent 45%),
         linear-gradient(155deg, #f4fbff, #d9f1ff);
 }
 
 .login-page .login-content {
-    width: 100%;
-    max-width: 390px;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-}
-
-/* Logo and headings */
-
-.login-page .login-brand {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-    width: 100%;
-    margin-bottom: 9px;
 }
 
 .login-page .brand-icon {
@@ -359,14 +197,6 @@ body.auth-page.login-page {
     font-weight: 800;
     letter-spacing: -1.2px;
     line-height: 1.1;
-}
-
-.login-page h2 {
-    margin: 5px 0 0;
-    color: #092766;
-    font-size: 19px;
-    font-weight: 750;
-    line-height: 1.2;
 }
 
 .login-page #login-form {
@@ -398,8 +228,6 @@ body.auth-page.login-page {
     margin-top: 17px;
 }
 
-/* Mobile layout */
-
 @media (max-width: 760px) {
     .login-page .login-shell {
         grid-template-columns: 1fr;
@@ -420,36 +248,11 @@ body.auth-page.login-page {
     }
 }
 
-/* ===== FULL SCREEN SIZE ONLY ===== */
-/* Preserve existing sky-blue colors and design */
-
 body.auth-page.login-page {
-    box-sizing: border-box;
     min-height: 100vh;
     min-height: 100dvh;
-    padding: 8px;
-    align-items: stretch;
 }
 
-.login-page .login-shell {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: none;
-    min-height: calc(100vh - 16px);
-    min-height: calc(100dvh - 16px);
-    grid-template-columns: 50% 50%;
-}
-
-.login-page .robot-panel {
-    min-height: 0;
-}
-
-.login-page .login-panel {
-    box-sizing: border-box;
-    min-width: 0;
-}
-
-/* Keep mobile layout responsive */
 @media (max-width: 760px) {
     .login-page .login-shell {
         grid-template-columns: 1fr;
@@ -461,8 +264,6 @@ body.auth-page.login-page {
     }
 }
 
-/* ===== REFERENCE-INSPIRED LOGIN LAYOUT ===== */
-
 body.auth-page.login-page {
     box-sizing: border-box;
     min-height: 100vh;
@@ -473,7 +274,6 @@ body.auth-page.login-page {
     align-items: center;
 }
 
-/* Match the reference's wide proportions */
 .login-page .login-shell {
     box-sizing: border-box;
     width: 100%;
@@ -487,7 +287,6 @@ body.auth-page.login-page {
     overflow: hidden;
 }
 
-/* Robot: keep its proportions */
 .login-page .robot-panel {
     position: relative;
     min-height: 0;
@@ -502,7 +301,6 @@ body.auth-page.login-page {
     object-position: center;
 }
 
-/* Form: keep content comfortably centered */
 .login-page .login-panel {
     box-sizing: border-box;
     min-width: 0;
@@ -517,7 +315,6 @@ body.auth-page.login-page {
     max-width: 440px;
 }
 
-/* On narrower screens, prioritize readability */
 @media (max-width: 900px) {
     .login-page .login-shell {
         aspect-ratio: auto;

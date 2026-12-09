@@ -27,6 +27,7 @@ public class ClaimHistoryPersistenceService {
                     claim.getLabel() == null ? "Unresolved" : claim.getLabel(),
                     claim.getSource(), claim.getExplanation()));
         }
+
         // Force database errors to surface here, inside this separate transaction.
         results.flush();
     }

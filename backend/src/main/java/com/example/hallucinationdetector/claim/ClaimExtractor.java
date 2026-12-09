@@ -1,17 +1,18 @@
 package com.example.hallucinationdetector.claim;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
-/** Splits an AI answer into single-sentence claims so each one can be checked separately. */
+
+/** Removes Markdown formatting and treats each answer sentence as a claim. */
 @Service
 public class ClaimExtractor {
-    // Smallest sentence (in words) that is worth checking as a claim.
+    // Skip short fragments that are unlikely to be useful claims.
     private static final int MIN_WORDS = 3;
     private static final Pattern CODE_FENCE = Pattern.compile("^(`{3,}|~{3,}).*$");
     private static final Pattern HEADING = Pattern.compile("^#{1,6}(?:\\s+.*)?$");
-    // Splits an AI answer into individual sentences, one claim per sentence.
-    // Gemini often answers with bullet lists, numbered lists and **bold** text, so each line is cleaned first and then split into sentences.
+    /** Cleans each line before splitting sentences, keeping statements from lists. */
     public List<String> extractClaims(String answer) {
         List<String> claims = new ArrayList<>();
         if (answer == null || answer.isBlank()) {
@@ -21,7 +22,7 @@ public class ClaimExtractor {
         String fence = null;
         for (String line : answer.split("\\R+")) {
             String trimmed = line.trim();
-            // Explicit Markdown code blocks and headings are formatting, not claims.
+            // Skip fenced code and headings instead of treating them as evidence claims.
             if (fence != null) {
                 if (trimmed.matches(Pattern.quote(fence.substring(0, 1))
                         + "{" + fence.length() + ",}\\s*")) fence = null;
@@ -49,6 +50,7 @@ public class ClaimExtractor {
         }
         return claims;
     }
+
     // Removes list markers (-, *, 1.), markdown symbols (#, **, `) and extra spaces.
     private String cleanLine(String line) {
         String text = line.trim();
@@ -56,6 +58,7 @@ public class ClaimExtractor {
         text = text.replace("**", "").replace("__", "").replace("`", "");
         return text.trim();
     }
+
     private int wordCount(String text) {
         if (text.isBlank()) {
             return 0;

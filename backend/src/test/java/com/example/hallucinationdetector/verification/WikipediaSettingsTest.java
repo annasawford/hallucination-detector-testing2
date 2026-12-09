@@ -12,7 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-/** Checks the real request parameters without needing an internet connection. */
+/** Checks that retrieval settings are included in Wikipedia requests. */
 class WikipediaSettingsTest {
     private final HttpClient http = mock(HttpClient.class);
     private final WikipediaClient wikipedia = new WikipediaClient(http);

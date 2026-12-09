@@ -9,7 +9,6 @@ import org.springframework.data.repository.query.Param;
 /** Reads and saves claim results in the database. */
 public interface ClaimResultRepository
         extends JpaRepository<ClaimResult, Long> {
-
     /** Counts one verdict type for the live administrator statistics. */
     long countByVerdict(String verdict);
 

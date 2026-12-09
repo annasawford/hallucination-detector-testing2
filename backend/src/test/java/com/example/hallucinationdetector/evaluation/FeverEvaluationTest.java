@@ -15,7 +15,7 @@ import com.example.hallucinationdetector.evaluation.FeverDatasetLoader.Case;
 import com.example.hallucinationdetector.evaluation.FeverDatasetLoader.Dataset;
 import com.example.hallucinationdetector.evaluation.FeverDatasetLoader.Reference;
 
-/** Exercises the real checked-in pack and guards against misleading benchmark scoring. */
+/** Checks sample validation and FEVER evaluation scoring. */
 class FeverEvaluationTest {
     @TempDir Path temp;
     private final FeverDatasetLoader loader = new FeverDatasetLoader("");

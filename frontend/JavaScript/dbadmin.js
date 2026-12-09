@@ -1,3 +1,4 @@
+// Update the dashboard navigation status.
 "use strict";
 
 document.addEventListener("DOMContentLoaded", initializeDbadmin);

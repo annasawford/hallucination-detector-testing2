@@ -15,7 +15,7 @@ import com.example.hallucinationdetector.evaluation.FeverEvaluationService;
 import com.example.hallucinationdetector.evaluation.FeverEvaluationService.Report;
 import com.example.hallucinationdetector.verification.WikipediaClient;
 
-/** Admin-only Wikipedia settings and dataset diagnostic. SecurityConfig protects the routes and enables CSRF. */
+/** Provides admin Wikipedia settings and offline FEVER evaluation. */
 @Controller
 public class DatasetsController {
     private static final Logger LOG = LoggerFactory.getLogger(DatasetsController.class);

@@ -33,3 +33,19 @@ build/
 .vscode/
 .DS_Store
 target/
+
+# Local runtime logs
+*.log
+
+# Local credentials
+.env
+.env.*
+!.env.example
+
+# Full FEVER source downloads
+database/FEVER/train.jsonl
+database/FEVER/shared_task_dev.jsonl
+
+# Python cache files
+__pycache__/
+*.pyc

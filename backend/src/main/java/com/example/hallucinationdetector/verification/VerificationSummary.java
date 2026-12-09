@@ -1,9 +1,9 @@
 package com.example.hallucinationdetector.verification;
 
 import java.util.List;
+
 /** Calculates the result percentages, excluding unresolved claims from hallucination and accuracy scores. */
 public class VerificationSummary {
-
     private final int supported;
     private final int contradicted;
     private final int unresolved;
@@ -14,7 +14,7 @@ public class VerificationSummary {
         this.unresolved = unresolved;
     }
 
-    /** Rebuild a summary from stored claim verdict counts. */
+    /** Rebuilds a summary from stored verdict counts. */
     public static VerificationSummary fromCounts(int supported, int contradicted, int unresolved) {
         return new VerificationSummary(supported, contradicted, unresolved);
     }

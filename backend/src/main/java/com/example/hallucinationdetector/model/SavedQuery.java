@@ -4,11 +4,9 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 /** Represents one saved question: what the user asked, the AI's answer and its scores. */
-
 @Entity
 @Table(name = "saved_query")
 public class SavedQuery {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -65,10 +63,6 @@ public class SavedQuery {
         return owner;
     }
 
-    public void setOwner(AppUser owner) {
-        this.owner = owner;
-    }
-
     public Long getId() {
         return id;
     }
@@ -91,9 +85,5 @@ public class SavedQuery {
 
     public void setAnswer(String answer) {
         this.answer = answer;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
     }
 }

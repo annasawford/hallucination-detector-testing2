@@ -1,6 +1,6 @@
 -- Hallucination Detector
 -- PostgreSQL Database Schema
--- Run this script inside the hallucination_db database if not automatically created by program
+-- Run in an existing hallucination_db database to create tables and demo accounts.
 -- Creates all three core tables and their relationships.
 
 BEGIN;

@@ -1,3 +1,4 @@
+/* Account forms */
 .auth-page {
     box-sizing: border-box;
     min-height: 100vh;
@@ -125,12 +126,14 @@ body.auth-page.register-page {
     color: #092766;
     background: linear-gradient(135deg, #eaf9ff, #9cddff);
 }
+
 .register-page .auth-container {
     background: #f7fcff;
     border: 1px solid #c5e3fa;
     border-radius: 16px;
     box-shadow: 0 6px 18px rgba(15, 89, 160, 0.10);
 }
+
 .register-page h1 {
     color: #092766;
     background: none;
@@ -138,17 +141,38 @@ body.auth-page.register-page {
     font-size: 32px;
     line-height: 1.2;
 }
-.register-page .auth-container p { color: #24436b; }
-.register-page .auth-container input, .register-page .auth-container select {
+
+.register-page .auth-container p {
+    color: #24436b;
+}
+
+.register-page .auth-container input,
+.register-page .auth-container select {
     background: white;
     border-color: #9ab9d9;
     color: #092766;
 }
-.register-page .auth-container button[type="submit"] { border: 0; background: #2879df; color: white; }
-.register-page .auth-container button[type="button"] { border-color: #709ed0; color: #124e9f; }
+
+.register-page .auth-container button[type="submit"] {
+    border: 0;
+    background: #2879df;
+    color: white;
+}
+
+.register-page .auth-container button[type="button"] {
+    border-color: #709ed0;
+    color: #124e9f;
+}
+
 .register-page .auth-container :is(input, select, button, a):focus-visible {
     outline: 2px solid #155bc3;
     outline-offset: 3px;
 }
-.register-page .auth-container a { color: #124e9f; }
-.register-page .auth-container #register-error { color: #a61b25; }
+
+.register-page .auth-container a {
+    color: #124e9f;
+}
+
+.register-page .auth-container #register-error {
+    color: #a61b25;
+}

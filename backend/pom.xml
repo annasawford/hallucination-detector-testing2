@@ -11,21 +11,8 @@
 	<groupId>com.example</groupId>
 	<artifactId>hallucinationdetector</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
-	<url/>
-	<licenses>
-		<license/>
-	</licenses>
-	<developers>
-		<developer/>
-	</developers>
-	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
-	</scm>
+	<name>Hallucination Detector</name>
+	<description>Checks answer claims against reference evidence.</description>
 	<properties>
 		<java.version>17</java.version>
 	</properties>

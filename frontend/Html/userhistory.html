@@ -59,18 +59,10 @@
             </form>
             <p class="history-note" role="status" th:if="${historyFiltered}"
                th:text="${'Questions found: ' + #lists.size(history)}"></p>
-            <div th:if="${historyLoadError != null}" role="alert">
-                <p th:text="${historyLoadError}"></p>
-                <a th:href="@{/history}">Try again</a>
-            </div>
             <p th:if="${message}"
                 th:text="${message}"
                 role="status"
                 class="history-message">
-            </p>
-            <p id="userhistory-feedback"
-               role="status"
-               aria-live="polite">
             </p>
             <p class="history-note" th:if="${!#lists.isEmpty(history)}">
                 Scores are calculated from verified claims; unresolved claims are excluded from hallucination and accuracy percentages.
@@ -80,10 +72,10 @@
                 <section id="userhistory-list"
                     aria-label="Saved question history">
 
-                    <p th:if="${historyLoadError == null and #lists.isEmpty(history) and !historyFiltered}">
+                    <p th:if="${#lists.isEmpty(history) and !historyFiltered}">
                          No saved questions for this account yet. Submit a question and receive an AI answer to start your history.
                     </p>
-                    <p th:if="${historyLoadError == null and #lists.isEmpty(history) and historyFiltered}">
+                    <p th:if="${#lists.isEmpty(history) and historyFiltered}">
                         No questions match your search and filter. Try a different search or clear the filters.
                     </p>
 
