@@ -7,7 +7,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Loads the built-in trusted sentences used as evidence in offline mode. */
+/** Loads the built-in trusted sentences used as evidence in offline mode which lets the system run without
+Gemini or Wikipedia. */
 
 public final class SampleData {
     public static final String SOURCES_FILE = "/sources.txt";
