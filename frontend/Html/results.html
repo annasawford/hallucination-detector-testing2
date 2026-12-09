@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Verification Result · Detector System</title>
+<title>Results</title>
 
 <style>
 :root {
@@ -65,7 +65,8 @@ h1 {
 
 .ai-answer {
     white-space:pre-line;
-    line-height:1.55;
+    font-size:16px;
+    line-height:1.7;
 }
 
 .verdict {
@@ -183,8 +184,8 @@ h1 {
     background:none;
     border:1px solid #bcd6f6;
     color:#1a4d9c;
-    border-radius:99px;
-    padding:7px 16px;
+    border-radius:10px;
+    padding:10px 16px;
     font:inherit;
     font-size:14px;
     cursor:pointer;
@@ -218,12 +219,20 @@ h1 {
 .back-link {
     display:inline-block;
     margin-top:6px;
-    padding:13px 28px;
-    border-radius:99px;
-    background:linear-gradient(135deg,#2f86f6,#1457c9);
+    padding:12px 24px;
+    border-radius:10px;
+    background:#2879df;
     color:#fff;
     font-weight:600;
-    box-shadow:0 4px 12px rgba(29,111,232,.35);
+}
+
+.back-link:hover {
+    background:#1766c8;
+}
+
+.back-link:focus-visible, .evidence-toggle:focus-visible {
+    outline:3px solid var(--blue);
+    outline-offset:3px;
 }
 
 .breakdown {
@@ -328,7 +337,7 @@ h1 {
 
 .explanation {
     margin-top:12px;
-    white-space:pre-line;
+    white-space:normal;
 }
 
 @media(max-width:720px) {
@@ -455,7 +464,7 @@ h1 {
 
         <div class="banner">
 
-            <b th:text="${score >= 50} ? '❌ High Contradiction Rate' : (${score >= 20} ? '⚠️ Moderate Contradiction Rate' : '✅ Low Contradiction Rate')">
+            <b th:text="${score >= 50} ? 'High Contradiction Rate' : (${score >= 20} ? 'Moderate Contradiction Rate' : 'Low Contradiction Rate')">
 
                 Verification Result
 
@@ -503,7 +512,7 @@ h1 {
     <!-- Verification breakdown -->
     <section class="card" th:if="${summary != null}">
 
-        <h2>📊 Verification Breakdown</h2>
+        <h2>Verification Breakdown</h2>
 
         <div class="breakdown">
 
@@ -631,7 +640,7 @@ h1 {
     <!-- Individual claim verdicts and evidence -->
     <section class="card">
 
-        <h2>📖 Claim Verification &amp; Sources</h2>
+        <h2>Claim Verification &amp; Sources</h2>
 
         <p th:if="${claims == null or #lists.isEmpty(claims)}">
 

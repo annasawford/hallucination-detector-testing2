@@ -263,23 +263,36 @@
     background: #ffffff !important;
     color: #12284a !important;
     border: 1px solid #d6e4f7;
+    border-left: 4px solid #b8c9df;
     border-radius: 14px;
     padding: 24px;
     margin-bottom: 20px;
     box-shadow: 0 5px 18px rgba(30, 90, 180, 0.07);
 }
 
+/* The accent follows the saved verdict counts; labels also identify every outcome. */
+.userhistory-page .userhistory-card.has-contradictions { border-left-color: #c43d4b; }
+.userhistory-page .userhistory-card.has-unresolved { border-left-color: #b77b18; }
+.userhistory-page .userhistory-card.all-supported { border-left-color: #26844b; }
+
 .userhistory-page .userhistory-card h2 {
     color: #0b2a5b !important;
     font-size: 20px;
     line-height: 1.5;
+    margin: 0;
+    overflow-wrap: anywhere;
 }
 
 .userhistory-page .userhistory-answer {
     color: #334b6c !important;
-    line-height: 1.8;
+    line-height: 1.7;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    margin: 8px 0 0;
+    padding: 16px;
+    background: #f6f9fd;
+    border: 1px solid #e1eaf5;
+    border-radius: 10px;
 }
 
 .userhistory-page .userhistory-label {
@@ -287,10 +300,11 @@
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
+    margin: 20px 0 8px;
 }
 
 .userhistory-page .userhistory-date {
-    color: #7185a3 !important;
+    color: #5b6f8f !important;
     font-size: 13px;
 }
 
@@ -380,19 +394,26 @@
 }
 
 /* Stored verification summaries */
-.userhistory-page .history-verification{margin:22px 0;padding:18px;background:#f7fbff;border:1px solid #d6e4f7;border-radius:14px;color:#12284a}
-.userhistory-page .history-verification h3{margin:0 0 14px;color:#0b2a5b;font-size:18px}
+.userhistory-page .history-verification{margin:20px 0 0;padding:20px 0 0;border-top:1px solid #d6e4f7;color:#12284a}
+.userhistory-page .history-verification h3{margin:0 0 12px;color:#0b2a5b;font-size:16px}
 .userhistory-page .history-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .userhistory-page .history-stats>div{padding:12px;border:1px solid #d6e4f7;border-radius:10px;background:white;text-align:center}
 .userhistory-page .history-stats span{display:block;font-size:12px;color:#5b6f8f}
 .userhistory-page .history-stats strong{display:block;margin-top:5px;font-size:22px;color:#0b2a5b}
-.userhistory-page .history-counts{display:flex;flex-wrap:wrap;gap:12px;margin:15px 0;color:#334b6c;font-weight:600}
+.userhistory-page .history-counts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;font-size:13px;font-weight:600}
+.userhistory-page .history-count, .userhistory-page .history-verdict{display:inline-block;padding:6px 10px;border:1px solid transparent;border-radius:8px;line-height:1.4}
+.userhistory-page .history-count-supported, .userhistory-page .history-verdict.supported{color:#166534;background:#eaf7ee;border-color:#b7dfc2}
+.userhistory-page .history-count-contradicted, .userhistory-page .history-verdict.contradicted{color:#9f2432;background:#fff1f2;border-color:#f1c1c9}
+.userhistory-page .history-count-unresolved, .userhistory-page .history-verdict.unresolved{color:#854d0e;background:#fff7e6;border-color:#edd49a}
+.userhistory-page .history-count.is-zero{color:#5b6f8f;background:#f4f6fa;border-color:#d8e1ec}
 .userhistory-page .history-note{font-size:13px;line-height:1.5;color:#5b6f8f;margin:12px 0}
 .userhistory-page .history-verification details{margin-top:16px}
 .userhistory-page .history-verification summary{cursor:pointer;color:#1457c9;font-weight:600}
+.userhistory-page .history-verification summary:focus-visible{outline:2px solid #1457c9;outline-offset:4px}
 .userhistory-page .history-claim{background:#fff;border:1px solid #d6e4f7;border-radius:10px;padding:14px;margin-top:10px;overflow-wrap:anywhere}
 .userhistory-page .history-claim p{margin:8px 0;line-height:1.5}
 .userhistory-page .history-claim-text{font-weight:600}
-.userhistory-page .history-verdict{font-size:13px;font-weight:700;color:#0b2a5b}
+.userhistory-page .history-verdict{font-size:13px;font-weight:700}
 .userhistory-page .history-claim a{color:#1457c9;text-decoration:underline}
 @media(max-width:640px){.userhistory-page .history-stats{grid-template-columns:1fr}}
+@media(max-width:640px){.userhistory-page .userhistory-card{padding:16px}.userhistory-page .userhistory-card-header{gap:8px}}

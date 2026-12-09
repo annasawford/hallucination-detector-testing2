@@ -128,7 +128,15 @@ body.auth-page.register-page {
 .register-page .auth-container {
     background: #f7fcff;
     border: 1px solid #c5e3fa;
-    box-shadow: 0 24px 65px rgba(15, 89, 160, 0.20);
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(15, 89, 160, 0.10);
+}
+.register-page h1 {
+    color: #092766;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    font-size: 32px;
+    line-height: 1.2;
 }
 .register-page .auth-container p { color: #24436b; }
 .register-page .auth-container input, .register-page .auth-container select {
@@ -136,7 +144,7 @@ body.auth-page.register-page {
     border-color: #9ab9d9;
     color: #092766;
 }
-.register-page .auth-container button[type="submit"] { border: 0; background: #155bc3; color: white; }
+.register-page .auth-container button[type="submit"] { border: 0; background: #2879df; color: white; }
 .register-page .auth-container button[type="button"] { border-color: #709ed0; color: #124e9f; }
 .register-page .auth-container :is(input, select, button, a):focus-visible {
     outline: 2px solid #155bc3;

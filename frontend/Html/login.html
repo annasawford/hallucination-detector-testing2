@@ -33,11 +33,6 @@
 
                 <h1>Hallucination Detector</h1>
 
-                <p class="login-description">
-                    Verify AI-generated answers with trusted,
-                    fact-checked sources.
-                </p>
-
                 <form id="login-form"
                       action="/login"
                       th:action="@{/login}"
@@ -46,11 +41,10 @@
                     <div class="form-group">
                         <label for="username">Username</label>
                         <div class="input-wrapper">
-                            <span class="input-icon" aria-hidden="true">✉️</span>
                             <input type="text"
                                    id="username"
                                    name="username"
-                                   placeholder="Username or Email"
+                                   placeholder="Username"
                                    autocomplete="username"
                                    required>
                         </div>
@@ -59,7 +53,6 @@
                     <div class="form-group">
                         <label for="password">Password</label>
                         <div class="input-wrapper">
-                            <span class="input-icon" aria-hidden="true">🔒</span>
                             <input type="password"
                                    id="password"
                                    name="password"

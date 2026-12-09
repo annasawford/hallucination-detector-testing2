@@ -72,6 +72,9 @@
                role="status"
                aria-live="polite">
             </p>
+            <p class="history-note" th:if="${!#lists.isEmpty(history)}">
+                Scores are calculated from verified claims; unresolved claims are excluded from hallucination and accuracy percentages.
+            </p>
 
 
                 <section id="userhistory-list"
@@ -85,7 +88,9 @@
                     </p>
 
                     <article class="userhistory-card"
-                            th:each="record : ${history}">
+                            th:each="record : ${history}"
+                            th:with="summary=${summaries[record.id]}, claimDetails=${claimsByQuestion[record.id]}"
+                            th:classappend="${summary.contradicted > 0} ? 'has-contradictions' : (${summary.unresolved > 0} ? 'has-unresolved' : (${summary.supported > 0} ? 'all-supported' : 'no-verdicts'))">
 
                         <div class="userhistory-card-header">
                             <h2 th:text="${record.question}">
@@ -98,6 +103,21 @@
                             </span>
                         </div>
 
+                        <p class="history-counts" th:if="${summary.totalClaims > 0}">
+                            <span class="history-count history-count-supported"
+                                  th:classappend="${summary.supported == 0} ? 'is-zero' : ''"
+                                  th:text="${summary.supported} + ' Supported'">0 Supported</span>
+                            <span class="history-count history-count-contradicted"
+                                  th:classappend="${summary.contradicted == 0} ? 'is-zero' : ''"
+                                  th:text="${summary.contradicted} + ' Contradicted'">0 Contradicted</span>
+                            <span class="history-count history-count-unresolved"
+                                  th:classappend="${summary.unresolved == 0} ? 'is-zero' : ''"
+                                  th:text="${summary.unresolved} + ' Unresolved'">0 Unresolved</span>
+                        </p>
+                        <p class="history-counts" th:if="${summary.totalClaims == 0}">
+                            <span class="history-count is-zero">No saved verdicts</span>
+                        </p>
+
                         <p class="userhistory-label">AI ANSWER</p>
 
                         <p class="userhistory-answer"
@@ -105,25 +125,21 @@
                         Answer
                         </p>
 
-                        <section class="history-verification" th:with="summary=${summaries[record.id]}, claimDetails=${claimsByQuestion[record.id]}">
+                        <section class="history-verification">
                             <h3>Verification Results</h3>
                             <div class="history-stats">
                                 <div><span>Hallucination score</span><strong th:text="${summary.hallucinationScore != null ? #numbers.formatDecimal(summary.hallucinationScore, 1, 1) + '%' : 'N/A'}">N/A</strong></div>
                                 <div><span>Accuracy score</span><strong th:text="${summary.accuracyScore != null ? #numbers.formatDecimal(summary.accuracyScore, 1, 1) + '%' : 'N/A'}">N/A</strong></div>
                                 <div><span>Verification coverage</span><strong th:text="${summary.totalClaims > 0 ? #numbers.formatDecimal(summary.verificationCoverage, 1, 1) + '%' : 'N/A'}">N/A</strong></div>
                             </div>
-                            <p class="history-counts" th:if="${summary.totalClaims > 0}">
-                                <span th:text="${summary.supported} + ' Supported'">0 Supported</span>
-                                <span th:text="${summary.contradicted} + ' Contradicted'">0 Contradicted</span>
-                                <span th:text="${summary.unresolved} + ' Unresolved'">0 Unresolved</span>
-                            </p>
-                            <p class="history-note" th:if="${summary.totalClaims == 0}">No saved claim verification details are available for this question.</p>
-                            <p class="history-note">Scores are calculated from verified claims; unresolved claims are excluded from hallucination and accuracy percentages.</p>
-                            <details th:if="${summary.totalClaims > 0}">
+                            <p class="history-note" th:if="${#lists.isEmpty(claimDetails)}">No saved claim verification details are available for this question.</p>
+                            <details th:if="${!#lists.isEmpty(claimDetails)}">
                                 <summary>View claim verification and sources</summary>
                                 <div class="history-claim" th:each="claim : ${claimDetails}">
                                     <p class="history-claim-text" th:text="${claim.claimText}">Claim</p>
-                                    <span class="history-verdict" th:text="${claim.verdict}">Verdict</span>
+                                    <span class="history-verdict"
+                                          th:classappend="${#strings.equalsIgnoreCase(claim.verdict, 'Supported')} ? 'supported' : (${#strings.equalsIgnoreCase(claim.verdict, 'Contradicted')} ? 'contradicted' : 'unresolved')"
+                                          th:text="${claim.verdict}">Verdict</span>
                                     <p th:if="${claim.explanation != null and !#strings.isEmpty(claim.explanation)}" th:text="${claim.explanation}"></p>
                                     <p th:if="${claim.evidenceSource != null and !#strings.isEmpty(claim.evidenceSource)}">
                                         <span>Source: </span>

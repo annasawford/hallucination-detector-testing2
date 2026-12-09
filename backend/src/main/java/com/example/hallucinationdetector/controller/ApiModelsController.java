@@ -42,8 +42,6 @@ public class ApiModelsController {
         model.addAttribute("keyConfigured",
                 llmClient.isApiKeyConfigured());
 
-        model.addAttribute("connectionStatus", "Not tested");
-
         model.addAttribute("temporaryKeyConfigured",
                 apiKeyService.hasTemporaryKey());
 

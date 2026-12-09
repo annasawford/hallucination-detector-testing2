@@ -255,7 +255,8 @@ button:disabled {
 .home-page .hero > p {
     color: #536e94;
     font-size: 17px;
-    margin-bottom: 30px;
+    margin: 0 0 24px;
+    line-height: 1.6;
 }
 
 /* Question card */
@@ -267,8 +268,8 @@ button:disabled {
     padding: 32px;
     background: #ffffff;
     border: 1px solid #d4e4f7;
-    border-radius: 22px;
-    box-shadow: 0 12px 35px rgba(29, 74, 132, 0.10);
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(29, 74, 132, 0.08);
     backdrop-filter: none;
 }
 
@@ -292,7 +293,7 @@ button:disabled {
     background: #f7fbff;
     color: #102d58;
     border: 1px solid #c6daf4;
-    border-radius: 12px;
+    border-radius: 10px;
     font-size: 16px;
     font-family: inherit;
     resize: vertical;
@@ -313,13 +314,13 @@ button:disabled {
 .home-page .form-actions {
     display: flex;
     justify-content: center;
-    gap: 14px;
-    margin-top: 18px;
+    gap: 12px;
+    margin-top: 24px;
 }
 
 .home-page .form-actions button {
     margin-top: 0;
-    padding: 13px 24px;
+    padding: 12px 24px;
     border-radius: 10px;
     font-size: 15px;
     font-weight: 600;

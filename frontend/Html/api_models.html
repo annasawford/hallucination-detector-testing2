@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>API & Models | Detector System</title>
+    <title>API &amp; Models</title>
 
     <style>
         h1 {
@@ -63,11 +63,6 @@
             color: #b42318;
         }
 
-        .neutral {
-            background: #edf2fa;
-            color: #516788;
-        }
-
         .offline {
             background: #fff3cd;
             color: #856404;
@@ -121,8 +116,7 @@
         <h1>API Keys &amp; Models</h1>
 
         <p class="subtitle">
-            View and temporarily configure the AI service used by the
-            Hallucination Detector.
+            Manage the Gemini API key and operating mode.
         </p>
 
         <section class="card">
@@ -226,17 +220,6 @@
 
             <div class="setting">
 
-                <span class="setting-label">Connection Status</span>
-
-                <span class="status neutral"
-                      th:text="${connectionStatus}">
-                    Not tested
-                </span>
-
-            </div>
-
-            <div class="setting">
-
                 <span class="setting-label">Operating Mode</span>
 
                 <span class="status configured"
@@ -325,16 +308,6 @@
                     to its configured default when Spring Boot restarts.
                 </p>
 
-            </div>
-
-            <div class="notice">
-                🔒 Your temporary API key is stored only in server
-                memory and is never displayed on this page.
-
-                <br>
-
-                Connection status is marked "Not tested"
-                until a real connectivity check is implemented.
             </div>
 
         </section>
