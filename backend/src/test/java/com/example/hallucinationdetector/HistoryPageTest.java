@@ -29,6 +29,7 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import static org.junit.jupiter.api.Assertions.*;
@@ -90,6 +91,123 @@ class HistoryPageTest {
     }
 
     @Test
+    void searchUsesTheSignedInOwnerAndKeepsTheTrimmedQuery() throws Exception {
+        SavedQuery record = record(10L, "What is Java?");
+        when(questions.findByOwner_IdAndQuestionContainingIgnoreCaseOrderByCreatedAtDesc(1L, "Java"))
+                .thenReturn(List.of(record));
+        when(claims.findBySavedQuery_IdOrderByIdAsc(10L)).thenReturn(List.of());
+
+        String html = page(get("/history").param("q", "  Java  "));
+
+        assertTrue(html.contains("What is Java?") && html.contains("value=\"Java\""));
+        assertTrue(html.contains("Questions found: 1"));
+        verify(questions).findByOwner_IdAndQuestionContainingIgnoreCaseOrderByCreatedAtDesc(1L, "Java");
+        verify(questions, never()).findByOwner_IdOrderByCreatedAtDesc(anyLong());
+        verify(questions, never()).findAll();
+    }
+
+    @Test
+    void contradictedFilterUsesClaimRowsAndFallsBackToLegacyCounts() throws Exception {
+        SavedQuery supported = record(10L, "Supported record");
+        supported.setContradictedClaims(99); // Stored totals must not override actual claim rows.
+        SavedQuery contradicted = record(11L, "Contradicted record");
+        SavedQuery legacy = record(12L, "Legacy contradiction");
+        legacy.setSupportedClaims(0);
+        legacy.setContradictedClaims(1);
+        when(questions.findByOwner_IdOrderByCreatedAtDesc(1L))
+                .thenReturn(List.of(supported, contradicted, legacy));
+        when(claims.findBySavedQuery_IdOrderByIdAsc(10L)).thenReturn(List.of(
+                new ClaimResult(supported, "Supported fact", "Supported", null, null)));
+        when(claims.findBySavedQuery_IdOrderByIdAsc(11L)).thenReturn(List.of(
+                new ClaimResult(contradicted, "Incorrect fact", "Contradicted", null, null)));
+        when(claims.findBySavedQuery_IdOrderByIdAsc(12L)).thenReturn(List.of());
+
+        String html = page(get("/history").param("filter", "contradicted"));
+
+        assertFalse(html.contains("Supported record"));
+        assertTrue(html.contains("Contradicted record") && html.contains("Legacy contradiction"));
+        assertTrue(html.contains("Questions found: 2"));
+    }
+
+    @Test
+    void unresolvedFilterIncludesInsufficientAndUncheckedClaims() throws Exception {
+        SavedQuery supported = record(10L, "Resolved record");
+        SavedQuery insufficient = record(11L, "Missing evidence record");
+        SavedQuery unchecked = record(12L, "Unchecked record");
+        when(questions.findByOwner_IdOrderByCreatedAtDesc(1L))
+                .thenReturn(List.of(supported, insufficient, unchecked));
+        when(claims.findBySavedQuery_IdOrderByIdAsc(10L)).thenReturn(List.of(
+                new ClaimResult(supported, "Supported fact", "Supported", null, null)));
+        when(claims.findBySavedQuery_IdOrderByIdAsc(11L)).thenReturn(List.of(
+                new ClaimResult(insufficient, "Unresolved fact", "Insufficient evidence", null, null)));
+        when(claims.findBySavedQuery_IdOrderByIdAsc(12L)).thenReturn(List.of(
+                new ClaimResult(unchecked, "Unchecked fact", "Unchecked", null, null)));
+
+        String html = page(get("/history").param("filter", "unresolved"));
+
+        assertFalse(html.contains("Resolved record"));
+        assertTrue(html.contains("Missing evidence record") && html.contains("Unchecked record"));
+        assertTrue(html.contains("Questions found: 2"));
+    }
+
+    @Test
+    void searchAndVerdictFilterWorkTogether() throws Exception {
+        SavedQuery correct = record(10L, "IPv4 correct record");
+        SavedQuery incorrect = record(11L, "IPv4 incorrect record");
+        when(questions.findByOwner_IdAndQuestionContainingIgnoreCaseOrderByCreatedAtDesc(1L, "IPv4"))
+                .thenReturn(List.of(correct, incorrect));
+        when(claims.findBySavedQuery_IdOrderByIdAsc(10L)).thenReturn(List.of(
+                new ClaimResult(correct, "IPv4 has 32 bits", "Supported", null, null)));
+        when(claims.findBySavedQuery_IdOrderByIdAsc(11L)).thenReturn(List.of(
+                new ClaimResult(incorrect, "IPv4 has 64 bits", "Contradicted", null, null)));
+
+        String html = page(get("/history").param("q", "IPv4").param("filter", "contradicted"));
+
+        assertTrue(html.contains("IPv4 incorrect record"));
+        assertFalse(html.contains("IPv4 correct record"));
+        assertTrue(html.contains("value=\"IPv4\""));
+        assertTrue(html.contains("value=\"contradicted\" selected=\"selected\""));
+    }
+
+    @Test
+    void noSearchMatchesDoesNotClaimTheAccountHasNoHistory() throws Exception {
+        when(questions.findByOwner_IdAndQuestionContainingIgnoreCaseOrderByCreatedAtDesc(1L, "missing"))
+                .thenReturn(List.of());
+
+        String html = page(get("/history").param("q", "missing"));
+
+        assertTrue(html.contains("No questions match your search and filter"));
+        assertFalse(html.contains("No saved questions for this account yet"));
+        assertTrue(html.contains("href=\"/history\">Clear</a>"));
+    }
+
+    @Test
+    void searchTextIsEscapedInTheRenderedForm() throws Exception {
+        String query = "<script>alert(1)</script>";
+        when(questions.findByOwner_IdAndQuestionContainingIgnoreCaseOrderByCreatedAtDesc(1L, query))
+                .thenReturn(List.of());
+
+        String html = page(get("/history").param("q", query));
+
+        assertFalse(html.contains(query));
+        assertTrue(html.contains("&lt;script&gt;"));
+    }
+
+    @Test
+    void blankSearchAndUnknownFilterReturnTheNormalHistoryView() throws Exception {
+        when(questions.findByOwner_IdOrderByCreatedAtDesc(1L))
+                .thenReturn(List.of(record(10L, "Visible record")));
+        when(claims.findBySavedQuery_IdOrderByIdAsc(10L)).thenReturn(List.of());
+
+        String html = page(get("/history").param("q", "  ").param("filter", "unknown"));
+
+        assertTrue(html.contains("Visible record"));
+        assertFalse(html.contains("Questions found:"));
+        assertTrue(html.contains("value=\"all\" selected=\"selected\""));
+        verify(questions).findByOwner_IdOrderByCreatedAtDesc(1L);
+    }
+
+    @Test
     void accountLookupFailureShowsTheRetryMessage() throws Exception {
         when(users.findByUsername("history-test")).thenThrow(databaseFailure());
         assertUnavailable();
@@ -131,7 +249,11 @@ class HistoryPageTest {
     }
 
     private String page() throws Exception {
-        return mvc.perform(get("/history").session(session)).andExpect(status().isOk())
+        return page(get("/history"));
+    }
+
+    private String page(MockHttpServletRequestBuilder request) throws Exception {
+        return mvc.perform(request.session(session)).andExpect(status().isOk())
                 .andExpect(view().name("Html/userhistory")).andReturn().getResponse().getContentAsString();
     }
 

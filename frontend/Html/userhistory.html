@@ -38,6 +38,27 @@
         <div class="history-content-card">
 
             <h2>Previous Questions</h2>
+            <form class="history-tools" th:action="@{/history}" method="get" role="search">
+                <div class="history-field">
+                    <label for="history-search">Search questions</label>
+                    <input id="history-search" type="search" name="q"
+                           th:value="${searchTerm}" placeholder="e.g. Java or IPv4">
+                </div>
+                <div class="history-field">
+                    <label for="history-filter">Verification filter</label>
+                    <select id="history-filter" name="filter">
+                        <option value="all" th:selected="${historyFilter == 'all'}">All questions</option>
+                        <option value="contradicted" th:selected="${historyFilter == 'contradicted'}">With contradicted claims</option>
+                        <option value="unresolved" th:selected="${historyFilter == 'unresolved'}">With unresolved claims</option>
+                    </select>
+                </div>
+                <div class="history-tool-actions">
+                    <button type="submit">Search</button>
+                    <a th:href="@{/history}">Clear</a>
+                </div>
+            </form>
+            <p class="history-note" role="status" th:if="${historyFiltered}"
+               th:text="${'Questions found: ' + #lists.size(history)}"></p>
             <div th:if="${historyLoadError != null}" role="alert">
                 <p th:text="${historyLoadError}"></p>
                 <a th:href="@{/history}">Try again</a>
@@ -56,8 +77,11 @@
                 <section id="userhistory-list"
                     aria-label="Saved question history">
 
-                    <p th:if="${historyLoadError == null and #lists.isEmpty(history)}">
+                    <p th:if="${historyLoadError == null and #lists.isEmpty(history) and !historyFiltered}">
                          No saved questions for this account yet. Submit a question and receive an AI answer to start your history.
+                    </p>
+                    <p th:if="${historyLoadError == null and #lists.isEmpty(history) and historyFiltered}">
+                        No questions match your search and filter. Try a different search or clear the filters.
                     </p>
 
                     <article class="userhistory-card"
