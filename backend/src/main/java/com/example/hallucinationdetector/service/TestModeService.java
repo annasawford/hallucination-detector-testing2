@@ -126,8 +126,7 @@ public class TestModeService {
                     claim,
                     verdict,
                     null,
-                    explanation,
-                    0.0
+                    explanation
             ));
         }
 

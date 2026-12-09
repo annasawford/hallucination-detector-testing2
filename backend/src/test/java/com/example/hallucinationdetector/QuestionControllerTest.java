@@ -184,8 +184,7 @@ class QuestionControllerTest {
                         ANSWER,
                         "Unchecked",
                         null,
-                        "Gemini verification failed.",
-                        0.0)));
+                        "Gemini verification failed.")));
 
         when(verifier.verifyWithFactChecker(
                 QUESTION, List.of(ANSWER)))
@@ -295,7 +294,6 @@ class QuestionControllerTest {
                 ANSWER,
                 "Supported",
                 "https://en.wikipedia.org/wiki/Java_(programming_language)",
-                "Matching Wikipedia evidence.",
-                0.0));
+                "Matching Wikipedia evidence."));
     }
 }

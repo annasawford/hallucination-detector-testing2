@@ -44,7 +44,7 @@ public class ClaimVerifier {
 
             VerifiedClaim result = usedPassage == null
                     ? new VerifiedClaim(claim, "Insufficient evidence", null,
-                            "No Wikipedia passage was retrieved.", 0.0)
+                            "No Wikipedia passage was retrieved.")
                     : checkAgainstPassage(question, claim, usedPassage);
 
             // Try another topic source when the first passage does not settle the claim.
@@ -120,7 +120,7 @@ public class ClaimVerifier {
             // Handle cases where Wikipedia returns no evidence.
             if (evidenceSources.isEmpty()) {
                 results.add(new VerifiedClaim(claim, "Insufficient evidence",
-                        null, "No Wikipedia evidence was retrieved.", 0.0));
+                        null, "No Wikipedia evidence was retrieved."));
                 continue;
             }
 
@@ -146,7 +146,7 @@ public class ClaimVerifier {
                         : "Matching evidence: " + result.bestSource);
 
             results.add(new VerifiedClaim(claim, verdict, source,
-                    explanation, 0.0));
+                    explanation));
         }
 
         return results;
@@ -209,11 +209,6 @@ public class ClaimVerifier {
                 || "Contradicted".equals(claim.getLabel());
     }
 
-    /** Checks one claim with Gemini when no original-question context was supplied. */
-    public VerifiedClaim checkAgainstPassage(String claim, Passage passage) {
-        return checkAgainstPassage("", claim, passage);
-    }
-
     // Sends the claim and passage to Gemini; an unusable reply becomes Unchecked for the caller to handle.
     private VerifiedClaim checkAgainstPassage(
             String question, String claim, Passage passage) {
@@ -252,6 +247,6 @@ public class ClaimVerifier {
                 : parts[1].trim();
 
         return new VerifiedClaim(claim, label, passage.getUrl(),
-                explanation, 0.0);
+                explanation);
     }
 }
