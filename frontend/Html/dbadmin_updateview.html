@@ -26,8 +26,8 @@
     </script>
 
     <link rel="stylesheet"
-          href="../Css/admin-sidebar.css"
-          th:href="@{/Css/admin-sidebar.css}">
+          th:href="@{/Css/admin-sidebar.css}"
+          href="../Css/admin-sidebar.css">
 </head>
 
 <body class="dbadmin-page admin-workspace"
@@ -46,7 +46,7 @@
             <h1>Update Database Records</h1>
 
             <p class="dbadmin-subtitle">
-                Choose a PostgreSQL record to edit or delete.
+                Search and choose a PostgreSQL record to edit or delete.
             </p>
 
         </header>
@@ -61,7 +61,7 @@
 
             <div class="dbadmin-toolbar">
 
-                <label>
+                <label for="dbadmin-table-select">
 
                     <span class="dbadmin-label">
                         Table
@@ -89,7 +89,7 @@
 
                 </label>
 
-                <label>
+                <label for="dbadmin-record-select">
 
                     <span class="dbadmin-label">
                         Record
@@ -102,6 +102,47 @@
                 </label>
 
             </div>
+
+            <div class="dbadmin-toolbar dbadmin-search">
+
+                <label for="dbadmin-search">
+
+                    <span class="dbadmin-label">
+                        Search Records
+                    </span>
+
+                    <input type="search"
+                           class="dbadmin-input"
+                           id="dbadmin-search"
+                           placeholder="Search by ID or keyword..."
+                           autocomplete="off"
+                           aria-controls="dbadmin-record-select">
+
+                </label>
+
+                <button class="dbadmin-button dbadmin-button-secondary"
+                        type="button"
+                        id="dbadmin-clear-search">
+
+                    Clear Search
+
+                </button>
+
+            </div>
+
+            <p class="dbadmin-muted"
+               id="dbadmin-row-count"
+               aria-live="polite">
+            </p>
+
+            <p class="dbadmin-empty"
+               id="dbadmin-no-results"
+               role="status"
+               hidden>
+
+                No records match your search.
+
+            </p>
 
         </section>
 
