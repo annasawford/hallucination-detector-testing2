@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>FEVER Dataset Evaluation</title>
+    <title>Datasets</title>
 
     <link rel="icon" type="image/svg+xml"
           href="../Images/brain.svg"
@@ -26,12 +26,50 @@
 
     <main class="content">
 
-        <h1>FEVER Dataset Evaluation</h1>
+        <h1>Manage Datasets</h1>
 
         <p class="subtitle">
-            Evaluate the performance of the Hallucination
-            Detector's local Java FactChecker algorithm.
+            Configure Wikipedia retrieval and evaluate the local Java fact checker.
         </p>
+
+        <!-- Runtime settings for live Wikipedia searches -->
+        <section class="dataset-card" id="wikipedia" aria-labelledby="wikipedia-heading">
+            <h2 id="wikipedia-heading">Wikipedia Settings</h2>
+            <p>Choose how many candidate articles to request and how much introduction text to request per article.</p>
+
+            <p class="settings-success" role="status"
+               th:if="${wikiSettingsSuccess}" th:text="${wikiSettingsSuccess}"></p>
+            <p class="evaluation-error" role="alert"
+               th:if="${wikiSettingsError}" th:text="${wikiSettingsError}"></p>
+
+            <form th:action="@{/admin/datasets/wikipedia}" method="post">
+                <div class="wikipedia-fields">
+                    <div>
+                        <label for="articleLimit">Articles per search</label>
+                        <input id="articleLimit" name="articleLimit" type="number" min="1" max="5"
+                               step="1" required th:value="${wikiArticleLimit}" value="5"
+                               aria-describedby="article-limit-help">
+                        <small id="article-limit-help">1–5 articles. Default: 5.</small>
+                    </div>
+                    <div>
+                        <label for="excerptLength">Requested excerpt length (characters)</label>
+                        <input id="excerptLength" name="excerptLength" type="number" min="100" max="1200"
+                               step="1" required th:value="${wikiExcerptLength}" value="1200"
+                               aria-describedby="excerpt-length-help">
+                        <small id="excerpt-length-help">100–1200 characters. Default: 1200.</small>
+                    </div>
+                </div>
+                <button class="evaluation-button" type="submit">Save Settings</button>
+            </form>
+            <form class="wikipedia-reset" th:action="@{/admin/datasets/wikipedia/reset}" method="post">
+                <button class="evaluation-button settings-reset" type="submit">Reset to Defaults</button>
+            </form>
+            <p class="evaluation-note">
+                Changes apply to future live Wikipedia searches for all users and reset when the application restarts.
+                Offline Test Mode and FEVER evaluation use saved evidence and are unaffected.
+                Shorter excerpts may provide less evidence for verification.
+            </p>
+        </section>
 
         <!-- FEVER dataset information -->
 

@@ -23,6 +23,12 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class WikipediaClient {
 
+    /** Settings are shared by live searches and return to these defaults after a restart. */
+    public record RetrievalSettings(int articleLimit, int excerptLength) { }
+
+    private static final RetrievalSettings DEFAULT_SETTINGS = new RetrievalSettings(5, 1200);
+    private volatile RetrievalSettings retrievalSettings = DEFAULT_SETTINGS;
+
     private static final Set<String> COMMON_WORDS = Set.of(
             "a", "an", "the", "of", "to", "in", "on", "for",
             "is", "are", "was", "were", "be", "and", "or");
@@ -58,13 +64,39 @@ public class WikipediaClient {
         }
     }
 
-    private final HttpClient http = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(10))
-            .build();
+    private final HttpClient http;
 
     private final ObjectMapper mapper = new ObjectMapper();
 
-    /** Retrieves up to five article introductions and returns them in Wikipedia search order. */
+    public WikipediaClient() {
+        this(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build());
+    }
+
+    // Allows tests to inspect outgoing requests without contacting Wikipedia.
+    WikipediaClient(HttpClient http) {
+        this.http = http;
+    }
+
+    public RetrievalSettings getRetrievalSettings() {
+        return retrievalSettings;
+    }
+
+    /** Validates both values before replacing the settings used by future searches. */
+    public void updateRetrievalSettings(int articleLimit, int excerptLength) {
+        if (articleLimit < 1 || articleLimit > 5) {
+            throw new IllegalArgumentException("Articles per search must be between 1 and 5.");
+        }
+        if (excerptLength < 100 || excerptLength > 1200) {
+            throw new IllegalArgumentException("Excerpt length must be between 100 and 1200 characters.");
+        }
+        retrievalSettings = new RetrievalSettings(articleLimit, excerptLength);
+    }
+
+    public void resetRetrievalSettings() {
+        retrievalSettings = DEFAULT_SETTINGS;
+    }
+
+    /** Retrieves article introductions using the current limits, in Wikipedia search order. */
     public List<Passage> search(String query) {
         List<Passage> passages = new ArrayList<>();
 
@@ -74,19 +106,21 @@ public class WikipediaClient {
 
         try {
             String searchQuery = simplifyQuery(query);
+            // Read one snapshot so a concurrent settings change cannot mix request limits.
+            RetrievalSettings settings = retrievalSettings;
 
             String url = "https://en.wikipedia.org/w/api.php"
                     + "?action=query"
                     + "&format=json"
                     + "&generator=search"
                     + "&gsrnamespace=0"
-                    + "&gsrlimit=5"
+                    + "&gsrlimit=" + settings.articleLimit()
                     + "&gsrsearch=" + encode(searchQuery)
                     + "&prop=extracts"
                     + "&exintro=1"
                     + "&explaintext=1"
-                    + "&exchars=1200"
-                    + "&exlimit=5";
+                    + "&exchars=" + settings.excerptLength()
+                    + "&exlimit=" + settings.articleLimit();
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))

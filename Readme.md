@@ -110,6 +110,8 @@ $env:DB_URL = "jdbc:postgresql://localhost:5432/your_database"
 
 Users can view and delete their own history. Admins can view statistics and run FEVER evaluation. Database Admins can browse, edit, and delete accounts, saved questions, and claim results.
 
+**Wikipedia settings:** As an Admin, open **Manage Datasets** to set articles per search (1–5, default 5) and requested excerpt length (100–1200 characters, default 1200). Save applies the values to future live Wikipedia searches for all users; **Reset to Defaults** restores the original values. These settings are kept in memory and reset on application restart. Offline Test Mode and FEVER evaluation use saved evidence and are unaffected. Shorter excerpts may reduce the evidence available to the checker.
+
 ## Results and limitations
 
 - **Hallucination score:** contradicted claims divided by resolved claims, multiplied by 100.

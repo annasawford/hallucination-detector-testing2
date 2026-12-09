@@ -11,12 +11,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 import com.example.hallucinationdetector.controller.DatasetsController;
 import com.example.hallucinationdetector.evaluation.FeverDatasetLoader.Dataset;
 import com.example.hallucinationdetector.evaluation.FeverEvaluationService.Report;
+import com.example.hallucinationdetector.verification.WikipediaClient;
 
 /** Checks graceful failure and prevents stale results from surviving a failed run or changed pack. */
 class DatasetsControllerTest {
     private final FeverDatasetLoader loader = mock(FeverDatasetLoader.class);
     private final FeverEvaluationService evaluator = mock(FeverEvaluationService.class);
-    private final DatasetsController controller = new DatasetsController(loader, evaluator);
+    private final WikipediaClient wikipedia = new WikipediaClient();
+    private final DatasetsController controller = new DatasetsController(loader, evaluator, wikipedia);
     private final MockHttpSession session = new MockHttpSession();
 
     @Test
@@ -26,6 +28,8 @@ class DatasetsControllerTest {
         var model = new ExtendedModelMap();
         assertEquals("Html/datasets", controller.showDatasets(model, session));
         assertEquals(false, model.get("evaluationReady"));
+        assertEquals(5, model.get("wikiArticleLimit"));
+        assertEquals(1200, model.get("wikiExcerptLength"));
         assertFalse(model.containsAttribute("evaluationReport"));
         assertFalse(model.get("datasetError").toString().contains("internal path"));
         assertFalse(session.getAttributeNames().hasMoreElements());

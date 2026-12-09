@@ -23,6 +23,7 @@ import org.springframework.web.context.WebApplicationContext;
 import com.example.hallucinationdetector.config.AccountAdvice;
 import com.example.hallucinationdetector.config.SecurityConfig;
 import com.example.hallucinationdetector.controller.DatasetsController;
+import com.example.hallucinationdetector.verification.WikipediaClient;
 
 /** Uses the real template and security filters, rather than mocking the page rendering. */
 @SpringBootTest(classes = DatasetsPageTest.PageConfiguration.class, properties = {
@@ -33,15 +34,17 @@ class DatasetsPageTest {
     @Configuration(proxyBeanMethods = false)
     @EnableAutoConfiguration
     @Import({ DatasetsController.class, AccountAdvice.class, SecurityConfig.class,
-            FeverDatasetLoader.class, FeverEvaluationService.class })
+            FeverDatasetLoader.class, FeverEvaluationService.class, WikipediaClient.class })
     static class PageConfiguration { }
 
     @Autowired WebApplicationContext context;
     @Autowired FilterChainProxy securityFilters;
+    @Autowired WikipediaClient wikipedia;
     private MockMvc mvc;
 
     @BeforeEach
     void setup() {
+        wikipedia.resetRetrievalSettings();
         mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(securityFilters).build();
     }
 
@@ -88,6 +91,86 @@ class DatasetsPageTest {
         mvc.perform(post("/admin/datasets/evaluate").session(login("ADMIN")))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/admin/datasets")).andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void adminCanSaveAndResetWikipediaSettingsWithRealForms() throws Exception {
+        MockHttpSession session = login("ADMIN");
+        var initial = mvc.perform(get("/admin/datasets").session(session))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("wikiArticleLimit", 5))
+                .andExpect(model().attribute("wikiExcerptLength", 1200)).andReturn();
+        String html = initial.getResponse().getContentAsString();
+        assertTrue(html.contains("action=\"/admin/datasets/wikipedia\""));
+        assertTrue(html.contains("Reset to Defaults"));
+        assertTrue(html.contains("reset when the application restarts"));
+        CsrfToken csrf = (CsrfToken) initial.getRequest().getAttribute(CsrfToken.class.getName());
+        mvc.perform(post("/admin/datasets/wikipedia").session(session)
+                .param(csrf.getParameterName(), csrf.getToken())
+                .param("articleLimit", " 2 ").param("excerptLength", "600"))
+                .andExpect(redirectedUrl("/admin/datasets#wikipedia"))
+                .andExpect(flash().attributeExists("wikiSettingsSuccess"));
+        assertEquals(new WikipediaClient.RetrievalSettings(2, 600), wikipedia.getRetrievalSettings());
+        // Another admin sees the same active settings, rather than a per-user copy.
+        mvc.perform(get("/admin/datasets").session(login("ADMIN")))
+                .andExpect(model().attribute("wikiArticleLimit", 2))
+                .andExpect(model().attribute("wikiExcerptLength", 600));
+        mvc.perform(post("/admin/datasets/wikipedia/reset").session(session)
+                .param(csrf.getParameterName(), csrf.getToken()))
+                .andExpect(redirectedUrl("/admin/datasets#wikipedia"))
+                .andExpect(flash().attributeExists("wikiSettingsSuccess"));
+        assertEquals(new WikipediaClient.RetrievalSettings(5, 1200), wikipedia.getRetrievalSettings());
+    }
+
+    @Test
+    void invalidWikipediaSubmissionsPreserveBothActiveValues() throws Exception {
+        wikipedia.updateRetrievalSettings(3, 800);
+        MockHttpSession session = login("ADMIN");
+        var initial = mvc.perform(get("/admin/datasets").session(session)).andReturn();
+        CsrfToken csrf = (CsrfToken) initial.getRequest().getAttribute(CsrfToken.class.getName());
+        // Checks the server directly, including requests that bypass HTML number limits.
+        for (String[] values : new String[][] {
+                { "0", "600" }, { "6", "600" }, { "2", "99" }, { "2", "1201" },
+                { "2.5", "600" }, { "2", "invalid" }, { "", "" }, { "999999999999", "600" } }) {
+            var rejected = mvc.perform(post("/admin/datasets/wikipedia").session(session)
+                    .param(csrf.getParameterName(), csrf.getToken())
+                    .param("articleLimit", values[0]).param("excerptLength", values[1]))
+                    .andExpect(redirectedUrl("/admin/datasets#wikipedia"))
+                    .andExpect(flash().attributeExists("wikiSettingsError")).andReturn();
+            assertEquals(new WikipediaClient.RetrievalSettings(3, 800), wikipedia.getRetrievalSettings());
+            String error = (String) rejected.getFlashMap().get("wikiSettingsError");
+            String rendered = mvc.perform(get("/admin/datasets").session(session)
+                    .flashAttr("wikiSettingsError", error))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+            assertTrue(rendered.contains(error));
+        }
+    }
+
+    @Test
+    void otherRolesCannotChangeWikipediaSettingsEvenWithValidCsrf() throws Exception {
+        for (String role : new String[] { "USER", "DB_ADMIN" }) {
+            MockHttpSession session = login(role);
+            var blocked = mvc.perform(get("/admin/datasets").session(session))
+                    .andExpect(status().isForbidden()).andReturn();
+            CsrfToken csrf = (CsrfToken) blocked.getRequest().getAttribute(CsrfToken.class.getName());
+            for (String route : new String[] { "/admin/datasets/wikipedia", "/admin/datasets/wikipedia/reset" }) {
+                mvc.perform(post(route).session(session).param(csrf.getParameterName(), csrf.getToken())
+                        .param("articleLimit", "1").param("excerptLength", "100"))
+                        .andExpect(status().isForbidden());
+            }
+        }
+        assertEquals(new WikipediaClient.RetrievalSettings(5, 1200), wikipedia.getRetrievalSettings());
+    }
+
+    @Test
+    void wikipediaChangesRequireCsrfEvenForAdmin() throws Exception {
+        wikipedia.updateRetrievalSettings(2, 500);
+        for (String route : new String[] { "/admin/datasets/wikipedia", "/admin/datasets/wikipedia/reset" }) {
+            mvc.perform(post(route).session(login("ADMIN"))
+                    .param("articleLimit", "1").param("excerptLength", "100"))
+                    .andExpect(status().isForbidden());
+        }
+        assertEquals(new WikipediaClient.RetrievalSettings(2, 500), wikipedia.getRetrievalSettings());
     }
 
     private MockHttpSession login(String role) {
