@@ -23,6 +23,12 @@
     <link rel="stylesheet"
           th:href="@{/Css/admin-sidebar.css}"
           href="../Css/admin-sidebar.css">
+
+    <script src="../JavaScript/dbadmin_data.js"
+            th:src="@{/JavaScript/dbadmin_data.js}"
+            defer>
+    </script>
+
 </head>
 
 <body class="dbadmin-page admin-workspace" data-dbadmin-page="view">
@@ -112,6 +118,33 @@
 
             </form>
 
+            <div class="dbadmin-toolbar dbadmin-search">
+
+                <label for="dbadmin-search">
+
+                    <span class="dbadmin-label">
+                        Search Records
+                    </span>
+
+                    <input type="search"
+                           class="dbadmin-input"
+                           id="dbadmin-search"
+                           placeholder="Search by ID or keyword..."
+                           autocomplete="off"
+                           aria-controls="dbadmin-table-container">
+
+                </label>
+
+                <button class="dbadmin-button dbadmin-button-secondary"
+                        type="button"
+                        id="dbadmin-clear-search">
+
+                    Clear Search
+
+                </button>
+
+            </div>
+
             <p class="dbadmin-muted"
                th:if="${notice}"
                th:text="${notice}">
@@ -125,6 +158,15 @@
                    : (selectedTable == 'app_user'
                    ? 'Showing ' + #lists.size(users) + ' app_user records'
                    : 'Showing ' + #lists.size(claims) + ' claim_result records')}">
+            </p>
+
+            <p class="dbadmin-empty"
+               id="dbadmin-no-results"
+               role="status"
+               hidden>
+
+                No records match your search.
+
             </p>
 
             <div class="dbadmin-table-wrap"
