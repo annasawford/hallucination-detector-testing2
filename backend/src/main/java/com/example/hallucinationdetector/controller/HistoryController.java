@@ -21,7 +21,7 @@ import com.example.hallucinationdetector.model.ClaimResult;
 /** Shows a user's own past questions and lets them delete them. Users only see their own records. */
 @Controller
 public class HistoryController {
-
+    //database access for saved questions, user accounts, and claim results
     private final SavedQueryRepository repository;
     private final AppUserRepository userRepository;
     private final ClaimResultRepository claimResultRepository;
@@ -29,16 +29,17 @@ public class HistoryController {
     public HistoryController(SavedQueryRepository repository,
             AppUserRepository userRepository,
             ClaimResultRepository claimResultRepository) {
+        //stores each repository in its field so methods below can use them
         this.repository = repository;
         this.userRepository = userRepository;
         this.claimResultRepository = claimResultRepository;
     }
-
+    //runs when browser opens /history
     @GetMapping("/history")
     public String viewHistory(Model model, Authentication authentication) {
         AppUser user = currentUser(authentication);
-
-        List<SavedQuery> history = repository.findByOwner_IdOrderByCreatedAtDesc(user.getId());
+    
+        List<SavedQuery> history = repository.findByOwner_IdOrderByCreatedAtDesc(user.getId());    //lists questions, newest first
         Map<Long, List<ClaimResult>> claimsByQuestion = new LinkedHashMap<>();
         Map<Long, com.example.hallucinationdetector.verification.VerificationSummary> summaries = new LinkedHashMap<>();
         for (SavedQuery record : history) {
@@ -68,8 +69,8 @@ public class HistoryController {
         return "Html/userhistory";
     }
 
-    @Transactional 
-    @PostMapping("/history/delete/{id}")
+    @Transactional     //runs while method as one transaction
+    @PostMapping("/history/delete/{id}")    //runs when a delete form is posted
     public String deleteQuestion(
             @PathVariable Long id,
             RedirectAttributes redirectAttributes,
@@ -77,9 +78,8 @@ public class HistoryController {
         AppUser user = currentUser(authentication);
         var record = repository.findByIdAndOwner_Id(id, user.getId());
 
-        if (record.isPresent()) {
-
-            claimResultRepository.deleteForQuestion(id);
+        if (record.isPresent()) {        //question exists and belongs to this user
+            claimResultRepository.deleteForQuestion(id);    //deletes questions claims results first
             repository.delete(record.get());
 
             redirectAttributes.addFlashAttribute(
@@ -88,14 +88,14 @@ public class HistoryController {
 
         } else {
 
-            redirectAttributes.addFlashAttribute(
+            redirectAttributes.addFlashAttribute(    //tells next page the delete worked
                     "message",
                     "Question not found.");
         }
 
         return "redirect:/history";
     }
-
+    //works out user account signed in
     private AppUser currentUser(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             throw new org.springframework.security.access.AccessDeniedException("Login required");
